@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The part of the plugin API that draws on screens (shipped inside DirectPartySync.dll). -->
+  <ItemGroup>
+    <ProjectReference Include="..\DirectPartySync.Contracts\DirectPartySync.Contracts.csproj" />
+    <Reference Include="sts2" HintPath="$(GameData)\sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+  </ItemGroup>
+</Project>

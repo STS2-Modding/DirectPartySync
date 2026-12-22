@@ -1,0 +1,649 @@
+{
+  "schema": 1,
+  "updated": "2026-12-22",
+  "baseLanguage": "ja",
+  "mods": [
+    {
+      "id": "BetterModMenu",
+      "name": "Better Mod Menu",
+      "category": "utility",
+      "syncPolicy": "local",
+      "reason": {
+        "ja": "MOD の有効・無効や読み込み順を管理するツールです。ゲームの内容は変えません。",
+        "en": "A tool that manages which MODs are enabled and their load order. It does not change the game itself."
+      },
+      "sources": {
+        "github": {
+          "repository": "Hellfrosted/BetterModMenu"
+        }
+      }
+    },
+    {
+      "id": "LoadOrderManager",
+      "name": "LoadOrderManager",
+      "category": "utility",
+      "syncPolicy": "local",
+      "reason": {
+        "ja": "MOD の有効・無効や読み込み順を管理するツールです。ゲームの内容は変えません。",
+        "en": "A tool that manages which MODs are enabled and their load order. It does not change the game itself."
+      }
+    },
+    {
+      "id": "STS2-LoadOrderManager",
+      "name": "STS2-LoadOrderManager",
+      "category": "utility",
+      "syncPolicy": "local",
+      "reason": {
+        "ja": "MOD の有効・無効や読み込み順を管理するツールです。ゲームの内容は変えません。",
+        "en": "A tool that manages which MODs are enabled and their load order. It does not change the game itself."
+      }
+    },
+    {
+      "id": "ModConfig",
+      "name": "ModConfig",
+      "category": "utility",
+      "syncPolicy": "local",
+      "reason": {
+        "ja": "他の MOD の設定画面を提供する土台です。各 MOD の設定の値は MOD ごとに同期します。",
+        "en": "Provides the settings screen for other MODs. The values of each MOD's settings are synchronized per MOD."
+      },
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3747557003",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3747557003"
+        }
+      }
+    },
+    {
+      "id": "BaseLib",
+      "name": "BaseLib",
+      "category": "library",
+      "syncPolicy": "optional",
+      "reason": {
+        "ja": "他の MOD が使う共通ライブラリです。共有する MOD が必要とするときは、依存先として自動で共有されます。",
+        "en": "A shared library used by other MODs. When a shared MOD needs it, it is shared automatically as a dependency."
+      }
+    },
+    {
+      "id": "RelicRewardChoice",
+      "name": "Relic Reward Choice",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3747675906",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3747675906"
+        }
+      }
+    },
+    {
+      "id": "BetterSpire2",
+      "name": "BetterSpire2",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3747530215",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3747530215"
+        }
+      }
+    },
+    {
+      "id": "SpeedX",
+      "name": "SpeedX",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3747557357",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3747557357"
+        }
+      }
+    },
+    {
+      "id": "ShopExpansion",
+      "name": "Shop Expansion",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3763865161",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3763865161"
+        }
+      }
+    },
+    {
+      "id": "ClaudeFool",
+      "name": "Claude Fool",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3841341540",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841341540"
+        }
+      }
+    },
+    {
+      "id": "CombatStatistics",
+      "name": "Combat Statistics",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3781790213",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3781790213"
+        }
+      }
+    },
+    {
+      "id": "voicemod",
+      "name": "VoiceMod",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3780124701",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3780124701"
+        }
+      }
+    },
+    {
+      "id": "Gurio.SkinChanger",
+      "name": "SkinChanger",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3787302680",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3787302680"
+        }
+      }
+    },
+    {
+      "id": "STS2-RitsuLib",
+      "name": "RitsuLib",
+      "sources": {
+        "steamWorkshop": {
+          "publishedFileId": "3747602295",
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3747602295"
+        }
+      }
+    },
+    {
+      "id": "RelicChoiceSyncFix",
+      "name": "RelicChoiceSyncFix",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/RelicChoiceSyncFix"
+        }
+      }
+    },
+    {
+      "id": "RelicChoiceStandalonePatch",
+      "name": "RelicChoiceStandalonePatch",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/RelicChoiceStandalonePatch"
+        }
+      }
+    },
+    {
+      "id": "BetterSpire2ScalingFix",
+      "name": "BetterSpire2ScalingFix",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/BetterSpire2ScalingFix"
+        }
+      }
+    },
+    {
+      "id": "SpeedXShopExpansionPatch",
+      "name": "SpeedXShopExpansionPatch",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/SpeedXShopExpansionPatch"
+        }
+      }
+    },
+    {
+      "id": "FoolSettingsSync",
+      "name": "FoolSettingsSync",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/FoolSettingsSync"
+        }
+      }
+    },
+    {
+      "id": "CombatStatisticsFix",
+      "name": "CombatStatisticsFix",
+      "category": "compatibility",
+      "syncPolicy": "shared",
+      "reason": {
+        "ja": "MOD 同士やゲームの更新との不具合を直すパッチです。",
+        "en": "A patch that fixes problems between MODs or with a game update."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/CombatStatisticsFix"
+        }
+      }
+    },
+    {
+      "id": "DirectPartySync",
+      "name": "Direct Party Sync",
+      "category": "utility",
+      "syncPolicy": "local",
+      "reason": {
+        "ja": "同期を行う MOD 自身です。",
+        "en": "The MOD that performs the synchronization."
+      },
+      "sources": {
+        "github": {
+          "repository": "STS2-Modding/DirectPartySync"
+        }
+      }
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "relicrewardchoice-relicchoicesyncfix",
+      "targets": [
+        {
+          "id": "RelicRewardChoice",
+          "versions": "<=1.8.3"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "RelicChoiceSyncFix",
+        "name": "RelicChoiceSyncFix",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/RelicChoiceSyncFix"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/RelicChoiceSyncFix/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "RelicRewardChoice",
+              "versions": "<=1.8.3"
+            }
+          ]
+        }
+      },
+      "severity": "critical",
+      "reason": {
+        "ja": "ホストが選んだレリック報酬の内容が参加者に正しく届かず、進行がずれます。全員が導入してください。",
+        "en": "The relic reward the host picks does not reach the other players correctly and the game desyncs. Everyone should install it."
+      }
+    },
+    {
+      "id": "relicrewardchoice-relicchoicestandalonepatch",
+      "targets": [
+        {
+          "id": "RelicRewardChoice",
+          "versions": "=1.8.3"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "RelicChoiceStandalonePatch",
+        "name": "RelicChoiceStandalonePatch",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/RelicChoiceStandalonePatch"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/RelicChoiceStandalonePatch/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "RelicRewardChoice",
+              "versions": "=1.8.3"
+            }
+          ]
+        }
+      },
+      "severity": "recommended",
+      "reason": {
+        "ja": "RelicRewardChoice 1.8.3 は STS2MM(STS2ModManager)を前提としているため、STS2MM を使っていない環境では読み込めません。このパッチはその依存だけを外して読み込めるようにします。STS2MM を導入済みの場合は不要です。",
+        "en": "RelicRewardChoice 1.8.3 depends on STS2MM (STS2ModManager) and does not load without it. This patch only lifts that dependency so it can load. It is not needed when STS2MM is installed."
+      },
+      "fixedIn": [
+        {
+          "id": "STS2ModManager",
+          "versions": ">=0.0.1"
+        }
+      ]
+    },
+    {
+      "id": "betterspire2-betterspire2scalingfix",
+      "targets": [
+        {
+          "id": "BetterSpire2",
+          "versions": "<=1.83.14"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "BetterSpire2ScalingFix",
+        "name": "BetterSpire2ScalingFix",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/BetterSpire2ScalingFix"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/BetterSpire2ScalingFix/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "BetterSpire2",
+              "versions": "<=1.83.14"
+            }
+          ]
+        }
+      },
+      "severity": "critical",
+      "reason": {
+        "ja": "プレイヤーが抜けたときに、ホストだけ敵の HP を再計算して同期がずれます。ホストが導入してください。",
+        "en": "When a player leaves, only the host recalculates enemy HP and the game desyncs. The host should install it."
+      }
+    },
+    {
+      "id": "speedx-shopexpansion-speedxshopexpansionpatch",
+      "targets": [
+        {
+          "id": "SpeedX",
+          "versions": "<=0.11.12"
+        },
+        {
+          "id": "ShopExpansion"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "SpeedXShopExpansionPatch",
+        "name": "SpeedXShopExpansionPatch",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/SpeedXShopExpansionPatch"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/SpeedXShopExpansionPatch/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "SpeedX",
+              "versions": "<=0.11.12"
+            },
+            {
+              "id": "ShopExpansion"
+            }
+          ]
+        }
+      },
+      "severity": "recommended",
+      "reason": {
+        "ja": "SpeedX の自動進行が、ShopExpansion の商人画面から抜けてしまいます。",
+        "en": "SpeedX's auto-advance leaves the merchant screen added by ShopExpansion."
+      }
+    },
+    {
+      "id": "claudefool-foolsettingssync",
+      "targets": [
+        {
+          "id": "ClaudeFool",
+          "versions": "<=1.0.0"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "FoolSettingsSync",
+        "name": "FoolSettingsSync",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/FoolSettingsSync"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/FoolSettingsSync/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "ClaudeFool",
+              "versions": "<=1.0.0"
+            }
+          ]
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "Claude Fool のエフェクト段階とキルムービーの設定を、ロビーの全員で共有します。",
+        "en": "Shares Claude Fool's effect level and kill-movie setting with everyone in the lobby."
+      }
+    },
+    {
+      "id": "combatstatistics-combatstatisticsfix",
+      "targets": [
+        {
+          "id": "CombatStatistics",
+          "versions": "<=0.5.1"
+        }
+      ],
+      "game": ">=0.115.0",
+      "recommend": {
+        "id": "CombatStatisticsFix",
+        "name": "CombatStatisticsFix",
+        "kind": "patch",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/CombatStatisticsFix"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/CombatStatisticsFix/releases",
+          "game": ">=0.115.0",
+          "targets": [
+            {
+              "id": "CombatStatistics",
+              "versions": "<=0.5.1"
+            }
+          ]
+        }
+      },
+      "severity": "critical",
+      "reason": {
+        "ja": "勝利画面の「続ける」ボタンが閉じられず、先へ進めなくなります。",
+        "en": "The Continue button on the victory screen cannot be dismissed and the run cannot go on."
+      }
+    },
+    {
+      "id": "voicemod-dps-voice",
+      "targets": [
+        {
+          "id": "voicemod"
+        }
+      ],
+      "recommend": {
+        "id": "DirectPartySync.Voice",
+        "name": "Direct Party Sync: Voice",
+        "kind": "plugin",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/DirectPartySync-Plugins"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/DirectPartySync-Plugins/releases",
+          "game": ">=0.115.0",
+          "pluginApi": ">=0.1 <0.3"
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "VoiceMod のボイスパックを、Direct Party Sync で参加者へ共有できます。",
+        "en": "Lets Direct Party Sync share VoiceMod voice packs with the other players."
+      }
+    },
+    {
+      "id": "skinchanger-dps-skinchanger",
+      "targets": [
+        {
+          "id": "Gurio.SkinChanger"
+        }
+      ],
+      "recommend": {
+        "id": "DirectPartySync.SkinChanger",
+        "name": "Direct Party Sync: SkinChanger",
+        "kind": "plugin",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/DirectPartySync-Plugins"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/DirectPartySync-Plugins/releases",
+          "game": ">=0.115.0",
+          "pluginApi": ">=0.1 <0.3"
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "SkinChanger のスキンと見た目を、Direct Party Sync で共有できます。",
+        "en": "Lets Direct Party Sync share SkinChanger skins and looks."
+      }
+    },
+    {
+      "id": "baselib-dps-baselib",
+      "targets": [
+        {
+          "id": "BaseLib"
+        }
+      ],
+      "recommend": {
+        "id": "DirectPartySync.BaseLib",
+        "name": "Direct Party Sync: BaseLib",
+        "kind": "plugin",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/DirectPartySync-Plugins"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/DirectPartySync-Plugins/releases",
+          "game": ">=0.115.0",
+          "pluginApi": ">=0.2 <0.3"
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "BaseLib が持つ他 MOD の設定を、Direct Party Sync で同期できます。",
+        "en": "Lets Direct Party Sync synchronize the settings of other MODs that BaseLib holds."
+      }
+    },
+    {
+      "id": "ritsulib-dps-ritsulib",
+      "targets": [
+        {
+          "id": "STS2-RitsuLib"
+        }
+      ],
+      "recommend": {
+        "id": "DirectPartySync.RitsuLib",
+        "name": "Direct Party Sync: RitsuLib",
+        "kind": "plugin",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/DirectPartySync-Plugins"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/DirectPartySync-Plugins/releases",
+          "game": ">=0.115.0",
+          "pluginApi": ">=0.2 <0.3"
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "RitsuLib が持つ他 MOD の設定を同期し、診断を RitsuLib の設定画面にも出せます。",
+        "en": "Synchronizes the settings of other MODs that RitsuLib holds, and shows diagnostics in RitsuLib's settings screen."
+      }
+    },
+    {
+      "id": "modconfig-dps-modconfig",
+      "targets": [
+        {
+          "id": "ModConfig"
+        }
+      ],
+      "recommend": {
+        "id": "DirectPartySync.ModConfig",
+        "name": "Direct Party Sync: ModConfig",
+        "kind": "plugin",
+        "versions": ">=1.0.0",
+        "sources": {
+          "github": {
+            "repository": "STS2-Modding/DirectPartySync-Plugins"
+          }
+        },
+        "latest": {
+          "version": "1.0.0",
+          "releasePage": "https://github.com/STS2-Modding/DirectPartySync-Plugins/releases",
+          "game": ">=0.115.0",
+          "pluginApi": ">=0.2 <0.3"
+        }
+      },
+      "severity": "optional",
+      "reason": {
+        "ja": "ModConfig が持つ他 MOD の設定を、Direct Party Sync で同期できます。",
+        "en": "Lets Direct Party Sync synchronize the settings of other MODs that ModConfig holds."
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain and Application only: no game, Godot or Steam is referenced, so these layers cannot grow one unnoticed. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DirectPartySync.Domain/DirectPartySync.Domain.csproj" />
+    <ProjectReference Include="../../src/DirectPartySync.Application/DirectPartySync.Application.csproj" />
+    <ProjectReference Include="../../src/DirectPartySync.Contracts/DirectPartySync.Contracts.csproj" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Registry/*.cs" />
+    <EmbeddedResource Include="../../src/DirectPartySync.Infrastructure/Registry/registry.json" LogicalName="DirectPartySync.registry.json" />
+    <Using Include="DirectPartySync.Domain" />
+    <Using Include="DirectPartySync.Application" />
+  </ItemGroup>
+</Project>

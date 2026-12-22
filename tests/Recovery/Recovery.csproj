@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/DirectPartySync.Domain/Restore/JournalModel.cs" />
+    <Compile Include="../../src/DirectPartySync.Application/Ports/IRestoreJournal.cs" />
+    <Compile Include="../../src/DirectPartySync.Domain/Msg.cs" />
+    <Compile Include="../../src/DirectPartySync.Application/Localization/*.cs" />
+    <EmbeddedResource Include="../../lang/*.json" LogicalName="DirectPartySync.lang.%(Filename).json" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Persistence/RestoreJournal.cs" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Persistence/OperationLock.cs" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Persistence/SettingsFileStore.cs" />
+    <Using Include="DirectPartySync.Application" />
+    <Using Include="DirectPartySync.Domain" />
+    <Using Include="DirectPartySync.Infrastructure" />
+    <Using Include="DirectPartySync.Application.Loc" Static="true" />
+  </ItemGroup>
+</Project>

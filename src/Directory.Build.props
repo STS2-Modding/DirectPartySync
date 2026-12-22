@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Sts2Path Condition="'$(Sts2Path)' == ''">$([MSBuild]::ValueOrDefault('$(STS2_PATH)', 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'))</Sts2Path>
+    <GameData>$(Sts2Path)\data_sts2_windows_x86_64</GameData>
+  </PropertyGroup>
+</Project>

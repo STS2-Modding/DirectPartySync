@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What plugins compile against (shipped inside DirectPartySync.dll). Nothing but .NET. API 0.x: it may still change. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DirectPartySync.Application" />
+    <InternalsVisibleTo Include="UnitTests" />
+  </ItemGroup>
+</Project>

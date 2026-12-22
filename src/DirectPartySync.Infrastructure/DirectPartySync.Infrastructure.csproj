@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Registry\registry.json" LogicalName="DirectPartySync.registry.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DirectPartySync.Contracts\DirectPartySync.Contracts.csproj" />
+    <ProjectReference Include="..\DirectPartySync.Application\DirectPartySync.Application.csproj" />
+    <ProjectReference Include="..\DirectPartySync.Domain\DirectPartySync.Domain.csproj" />
+    <Reference Include="sts2" HintPath="$(GameData)\sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameData)\0Harmony.dll" Private="false" />
+    <Reference Include="Steamworks.NET" HintPath="$(GameData)\Steamworks.NET.dll" Private="false" />
+  </ItemGroup>
+</Project>

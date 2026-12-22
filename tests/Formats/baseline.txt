@@ -1,0 +1,1540 @@
+shape Annotation { Alias:String, Group:String, Notes:String }
+shape CompatibilityState { Observed:Dictionary<String,String>, Overrides:Dictionary<String,Nullable<Boolean>>, Provider:String, Version:String }
+shape Dependency { Id:String, Minimum:String }
+shape Entry { AffectsGameplay:Boolean, Assemblies:LoadedAssembly[], ConfiguredOrder:Int32, Dependencies:Dependency[], Enabled:Boolean, Folder:String, Id:String, LoadedOrder:Int32, MinimumGame:String, Name:String, Optional:Boolean, Source:String, Version:String, WorkshopId:Nullable<UInt64> }
+shape JournalPlan { Id:String, Owned:String, Previous:String, Roots:String[], Steps:Step[] }
+shape JournalStatus { Resolution:Resolution, State:JournalState }
+shape LoadedAssembly { Name:String, Sha256:String }
+shape LocalProfile { Choices:Dictionary<String,Boolean>, Unlock:Boolean }
+shape LocalTrust { HostWarning:Int32, Hosts:Dictionary<UInt64,TrustedHost>, Resume:ResumeParty }
+shape ManagerProfile { Mods:ModChoice[] }
+shape ManagerSettings { Active:String, Annotations:Dictionary<String,Annotation>, Collapsed:HashSet<String>, Grouped:Boolean, Profiles:Dictionary<String,ManagerProfile> }
+shape Marker { CreatedUtc:DateTime, ProcessId:Int32, StartTimeUtc:DateTime }
+shape ModChoice { Enabled:Boolean, Id:String, Pin:String, Source:String }
+shape Payload { Path:String, Sha256:String, Size:Int64 }
+shape Plan { Compatibility:CompatibilityState, Extensions:Dictionary<String,PlanExtension>, Features:PlanFeature[], Files:Payload[], GameBuild:String, Gameplay:Dictionary<String,JsonObject>, Mods:Entry[], Profile:String, Revision:Int32, SteamBranch:String }
+shape PlanExtension { Data:JsonObject, Preserve:String[], Schema:Int32 }
+shape PlanFeature { Feature:String, Major:Int32, Minor:Int32, Mod:String, Plugin:String, Reason:String, Required:Boolean }
+shape ResumeParty { Attempts:Int32, Host:UInt64, Lobby:UInt64, Pending:Boolean, Plan:String, Self:UInt64, ValidUntil:DateTimeOffset }
+shape Saved { Before:String, Id:String }
+shape SharedMod { Id:String, Version:String }
+shape Step { After:String, Before:String, Disposable:Boolean, From:String, Hash:String, Kind:String, Target:String, To:String }
+shape TrustedHost { Added:DateTimeOffset, LastName:String, LastSync:Nullable<DateTimeOffset>, SteamId:UInt64 }
+enum AdviceKind { Mod=0, Patch=1, Plugin=2 }
+enum AdviceSeverity { Critical=0, Recommended=1, Optional=2 }
+enum AdviceStatus { Missing=0, Update=1, Incompatible=2, Retire=3 }
+enum ApplyOutcome { Done=0, RestartRequired=1 }
+enum ApplyPhase { BeforeRestart=0, AfterRestart=1 }
+enum FeatureKind { Model=0, Spine=1, Animation=2, SelectScreen=3, Portrait=4, CardIllustration=5, CardFrame=6, CombatVoice=7, EventVoice=8, SelectVoice=9, Sound=10, Music=11, Interface=12, Gameplay=13, Library=14, Unknown=15 }
+enum FeatureScope { Local=0, HostOnly=1, PeerOptional=2, RequiredWhenActive=3 }
+enum FileRoot { ModSettings=0 }
+enum JoinKind { New=0, Changed=1, Have=2, Disabled=3 }
+enum JournalState { Prepared=0, Applying=1, Committed=2, Restoring=3, Restored=4 }
+enum ModCategory { Gameplay=0, Content=1, Library=2, Compatibility=3, CharacterSkin=4, CardSkin=5, Voice=6, Audio=7, Interface=8, Personal=9, Unclassified=10 }
+enum Mode { Menu=0, Gate=1 }
+enum ProtocolMatch { Same=0, LocalOlder=1, LocalNewer=2 }
+enum RateMode { Adaptive=0, Fixed=1, Range=2 }
+enum Resolution { Keep=0, Replace=1 }
+enum RunOutcome { Completed=0, Ended=1, Stuck=2 }
+enum SessionStep { None=0, Reapply=1, Restore=2, Leave=3 }
+enum SettingApply { LobbyImmediate=0, BeforeRunStart=1, AfterRestart=2, AtRunStartByOwner=3, Advisory=4 }
+enum SettingKind { Bool=0, Int=1, Number=2, Text=3 }
+enum SettingPolicy { HostEnforced=0, HostRecommended=1, Personal=2, Excluded=3 }
+enum SettingsProviderKind { Mod=0, Library=1 }
+enum ShareCategory { Gameplay=0, Content=1, Library=2, Compatibility=3, CharacterSkin=4, CardSkin=5, Voice=6, Audio=7, Interface=8, Personal=9, Unclassified=10 }
+enum ShareState { Required=0, Dependency=1, Chosen=2, Off=3 }
+enum StartVerdict { Open=0, Waiting=1, Overdue=2 }
+enum SyncPolicy { Shared=0, Optional=1, Local=2 }
+const ActiveBackup = active-backup.txt
+const AppliedPlugins = direct-party-plugins.dat
+const BaseLanguage = ja
+const Chunk = 32768
+const Chunk = 8000
+const Data = 2
+const DefaultRepository = STS2-Modding/DirectPartySync
+const DefaultUrl = https://sts2-modding.github.io/STS2-ModRegistry/registry.json
+const Done = 4
+const Embedded = DirectPartySync.registry.json
+const FallbackLanguage = en
+const Fastest = 104857600
+const Floor = 2097152
+const InstalledFolder = DirectPartySync_Party
+const JournalName = gameplay-settings.json
+const Keep = 50
+const LegacyKey = dps_party_wire
+const LegacyPartyPlan = direct-party-plan.json
+const LegacyRelicChoice = RelicRewardChoice
+const Limit = 2147483648
+const LobbyKey = dps_party
+const LobbyMark = 1
+const LockFile = journal.lock
+const MagicGdpc = 1129333831
+const MaxAdvice = 1000
+const MaxBytes = 1048576
+const MaxBytes = 262144
+const MaxEntries = 5000
+const MaxExtensionText = 262144
+const MaxExternalFiles = 64
+const MaxFeatures = 64
+const MaxFileBytes = 524288
+const MaxFiles = 25000
+const MaxIgnoreBytes = 262144
+const MaxItems = 256
+const MaxMods = 5000
+const MaxPayload = 32768
+const MaxSettings = 512
+const MaxTargets = 8
+const MaxText = 1048576
+const MaxText = 300
+const MaxValueLength = 4000
+const Metadata = plan.json
+const MetadataLimit = 8388608
+const Name = DirectPartySync
+const Name = DpsEntry
+const PartyPlan = direct-party-plan.dps
+const PlanFile = plan.json
+const Pointer = active-backup.txt
+const Port = 57
+const Prefix = backup-
+const Protocol = 3
+const ProtocolKey = dps_party_protocol
+const ReceiveBuffer = 67108864
+const ReceiveMessages = 65536
+const Reliable = 8
+const ResourcePrefix = DirectPartySync.lang.
+const ResumeAttempts = 3
+const Revision = 3
+const RoomKey = dps.mods
+const Row = res://images/ui/reward_screen/reward_item_button.png
+const ScreenName = DpsAppearanceScreen
+const SendBuffer = 16777216
+const SettingsExtension = dps.settings
+const Slot = dps.msg
+const Slowest = 524288
+const StateFile = state.json
+const SummaryName = DpsAppearanceSummary
+const SupportedSchema = 1
+const TailScanWindow = 524288
+const TypeName = SettingsSyncManifest
+const VersionKey = dps_party_version
+const WarningRevision = 1
+string 
+string  
+string   
+string   —  
+string  (
+string  (this one 
+string  / 
+string  / Workshop 
+string  = 
+string  MiB
+string  MiB/s
+string  [
+string  bytes).
+string  chunks in 
+string  chunks=
+string  copy is not usable: 
+string  earlierLists=
+string  is missing
+string  is not a usable list
+string  is not a usable text
+string  is not an object
+string  item(s)
+string  lobby=
+string  me=
+string  needs a versions range
+string  owner=
+string  ping=
+string  protocol=
+string  quality=
+string  ready=
+string  removed=
+string  reordered=
+string  speaks protocol 
+string  value(s) wait for their MOD
+string  version='
+string  was refused
+string  { 
+string  — 
+string  → 
+string  の開始時の設定を記録しました。
+string  を読めません。
+string #111b22e6
+string #16232b88
+string #16232bcc
+string #191717F5
+string #1b2f3a
+string #1c2a33
+string #1f6f7d
+string #24343d
+string #27414ef2
+string #2b414c
+string #4a3320
+string #796248
+string #7a6326
+string #8b989e
+string #8d9498
+string #8fe39a
+string #b4c6cc
+string #efc851
+string #ff8a6b
+string #fff6e2
+string ' owner=
+string ')
+string (
+string (?:^|[/_])(?<character>ironclad|silent|defect|necrobinder|regent|fool)(?:[/_.-]|$)
+string )
+string )\n
+string )。
+string *
+string *.json
+string +connect_lobby
+string ,
+string , 
+string , Add = 
+string , Added = 
+string , AffectsGameplay = 
+string , After = 
+string , Alias = 
+string , Any = 
+string , Api = 
+string , Applied = 
+string , Apply = 
+string , Archive = 
+string , Assemblies = 
+string , Assembly = 
+string , AssemblyProviders = 
+string , Attempts = 
+string , Before = 
+string , Binaries = 
+string , Bundled = 
+string , Bytes = 
+string , Category = 
+string , Character = 
+string , Choices = 
+string , Compatibility = 
+string , Confidence = 
+string , ConfiguredOrder = 
+string , CreatedUtc = 
+string , Data = 
+string , DeclinedFolders = 
+string , DefinitionPlugins = 
+string , Dependencies = 
+string , Description = 
+string , Disposable = 
+string , Draw = 
+string , Enabled = 
+string , Error = 
+string , Errors = 
+string , Evidence = 
+string , Extensions = 
+string , Feature = 
+string , Features = 
+string , Fetch = 
+string , Files = 
+string , Fixed = 
+string , FixedIn = 
+string , Folder = 
+string , From = 
+string , Game = 
+string , Gameplay = 
+string , HasCycle = 
+string , Hash = 
+string , Host = 
+string , Id = 
+string , Impact = 
+string , IndependentlySwitchable = 
+string , Indicators = 
+string , InstalledVersion = 
+string , IsHost = 
+string , IsSelf = 
+string , Items = 
+string , Json = 
+string , Key = 
+string , Keys = 
+string , Kind = 
+string , Label = 
+string , LastName = 
+string , LastSync = 
+string , Latest = 
+string , Link = 
+string , Loaded = 
+string , LoadedOrder = 
+string , Major = 
+string , Max = 
+string , MaxBytes = 
+string , Min = 
+string , Minimum = 
+string , MinimumGame = 
+string , MinimumVersion = 
+string , Minor = 
+string , Mod = 
+string , Mods = 
+string , Name = 
+string , NexusUrl = 
+string , Note = 
+string , Notes = 
+string , Observed = 
+string , Optional = 
+string , Overrides = 
+string , Owned = 
+string , Owner = 
+string , Packs = 
+string , Page = 
+string , Path = 
+string , Pending = 
+string , Pin = 
+string , Plan = 
+string , Plugin = 
+string , PluginApi = 
+string , Plugins = 
+string , Policy = 
+string , Preferred = 
+string , Preserve = 
+string , Preset = 
+string , Previous = 
+string , Profile = 
+string , Proposed = 
+string , Protocol = 
+string , Provider = 
+string , ProviderPlugin = 
+string , Reason = 
+string , Reasons = 
+string , RecommendedVersion = 
+string , References = 
+string , Relative = 
+string , ReleasePage = 
+string , Reordered = 
+string , Repository = 
+string , Required = 
+string , Resolution = 
+string , Resources = 
+string , Revision = 
+string , Roots = 
+string , Run = 
+string , Scope = 
+string , Selected = 
+string , Self = 
+string , Settings = 
+string , Severity = 
+string , Sha256 = 
+string , Situation = 
+string , Size = 
+string , Source = 
+string , Sources = 
+string , StartTimeUtc = 
+string , Status = 
+string , SteamBranch = 
+string , Steps = 
+string , Summary = 
+string , Tab = 
+string , Target = 
+string , Targets = 
+string , Title = 
+string , To = 
+string , Told = 
+string , Tooltip = 
+string , Unlock = 
+string , Unresolved = 
+string , Unsynced = 
+string , Url = 
+string , ValidUntil = 
+string , Value = 
+string , Version = 
+string , Versions = 
+string , Warnings = 
+string , WorkshopId = 
+string , WorkshopUrl = 
+string , version '
+string -
+string .
+string ..
+string .atlas
+string .cfg
+string .css
+string .ctex
+string .dll
+string .github.io
+string .godot/
+string .html
+string .import
+string .ini
+string .jpeg
+string .jpg
+string .js
+string .json
+string .jsonc
+string .lang
+string .loc
+string .manifest
+string .md
+string .md5
+string .mp3
+string .ogg
+string .otf
+string .pck
+string .png
+string .preset
+string .props
+string .rpak
+string .skel
+string .spine-json
+string .svg
+string .tmp
+string .tres
+string .tscn
+string .ttf
+string .txt
+string .wav
+string .webp
+string .xml
+string .zip
+string /
+string /cards.json
+string /cards/
+string /characters.json
+string /releases
+string /releases/latest
+string /relics.json
+string 0123456789¹²³
+string 0d1318
+string 1
+string 162129
+string 24414b
+string 2868840
+string 2f7244
+string 3b8a52
+string 8b989f
+string :
+string : 
+string : MOD を分類できません。
+string : PCK directory unavailable
+string : dps=
+string : the value is too large (
+string : ロビーの処理に失敗しました。
+string : 依存を調べられません。
+string : 参加区分を判定できません。
+string : 解除に失敗しました。
+string : 設定を列挙できません。
+string : 診断できません。
+string :audio
+string :spine
+string <
+string <=
+string <>:"\\|?*
+string =
+string >
+string >=
+string ?
+string A plugin cannot be released while a sync is being applied.
+string AUX
+string Active = 
+string Advice = 
+string AdviceAdd
+string AdviceCard
+string AdviceItem
+string AdviceLatest
+string AdviceTarget
+string Annotation
+string Announced
+string ApiRange
+string AppearanceLine
+string AppearanceOffer
+string AppearanceReset
+string AppearanceTab
+string AppearanceTarget
+string AppearanceTargets
+string Approved = 
+string AudioStream
+string AudioStreamPlayer
+string AudioStreamWav
+string AutoModSubscriber
+string BeginRunForAllPlayersIfAllReady
+string BinaryInfo
+string Blocking = 
+string Button
+string CANCEL
+string COM
+string CON
+string CONFIRM
+string CONIN$
+string CONOUT$
+string Candidate = 
+string Channel
+string Character = 
+string CharacterSkin
+string CheckBox
+string Choices = 
+string CompatibilityState
+string ConnectToLobby
+string D2
+string D4
+string DPS_NO_RESTART
+string Data = 
+string Definition = 
+string DefinitionSource
+string Dependency
+string Description
+string Direct Party Sync
+string Direct Party Sync is not running.
+string Direct Party Sync stopped the join.
+string Direct Party Sync: the protocols differ.
+string DirectPartySync
+string DirectPartySync.lang.
+string DirectPartySync.registry.json
+string DirectPartySyncData
+string DirectPartySync_Party
+string DownloadChoice
+string DpsAdviceNotice
+string DpsAppearanceScreen
+string DpsAppearanceSummary
+string DpsEntry
+string DpsJoinScreen
+string DpsResume
+string DpsSessions
+string DpsShareScreen
+string Enabled = 
+string Entry
+string ExtensionData
+string Feature
+string FeatureActivation
+string FeatureDescriptor
+string FeatureVersion
+string File = 
+string Files = 
+string Fill
+string GameBuild = 
+string GetDataStore
+string GetGameplayRelevantModNameList
+string GetNode
+string Group = 
+string Gurio.SkinChanger
+string HarmonyPatch
+string Host
+string HostModSync
+string Id = 
+string Initialize
+string Inspection
+string InstalledMod
+string Invalid package receipt
+string Invalid request file selection
+string IsDps = 
+string Item
+string JoinMod
+string JournalPlan
+string JournalStatus
+string Json = 
+string Keys
+string KiB 
+string KiB unacked=
+string Kind = 
+string LPT
+string Label
+string Label = 
+string LineEdit
+string Load
+string LoadFromAssemblyPath
+string LoadOrderManager
+string LoadResourcePack
+string LoadedAssembly
+string LoadedMod
+string Lobby = 
+string LobbyOffer
+string LocalProfile
+string Major = 
+string ManagedMod
+string ManagerProfile
+string Marker
+string MegaSprite
+string MiB/s 
+string MiB/s in=
+string Min = 
+string Missing package plan
+string Mod = 
+string ModChoice
+string ModConfig
+string ModFacts
+string ModId
+string ModId = 
+string ModInitializerAttribute
+string ModListRewrite
+string ModRequirement
+string Mods = 
+string N
+string N1
+string N2
+string NUL
+string Name = 
+string NetId = 
+string OK
+string OnNetStatusChanged
+string OnSubmenuStackChanged
+string OpenMultiplayerSubmenu
+string Order = 
+string OrderResult
+string Origin = 
+string Outcome
+string PRN
+string PackInfo
+string Package
+string Package plan exceeds the limit
+string Patch
+string PatchAll
+string Path = 
+string Paths = 
+string Payload
+string Peer
+string Plan
+string Plan = 
+string PlanExtension
+string PlanFeature
+string Play
+string PlayOneShot
+string Plugin = 
+string PluginDescriptor
+string PreservedFiles
+string ProcessId = 
+string Provider = 
+string ProviderSource
+string ProvidesTools
+string R
+string RegisterMessageHandler
+string RegistryAdvice
+string RegistryMod
+string RegistrySource
+string RegistrySources
+string ReleaseInfo
+string RelicRewardChoice
+string Report
+string Resolved
+string ResumeParty
+string Root = 
+string STS2 
+string STS2-LoadOrderManager
+string STS2-Modding/DirectPartySync
+string STS2ModManager
+string SafePath
+string SaveSettings
+string Saved
+string ScannedMod
+string Schema = 
+string SelectCharacter
+string SetNormalMaterial
+string Setting = 
+string SettingDefinition
+string SettingId
+string Settings = 
+string SettingsCapture
+string SettingsCheck
+string SettingsClaim
+string SettingsDefinitions
+string SettingsFiles
+string SettingsSyncManifest
+string ShareCandidate
+string SharedMod
+string SharedMods = 
+string SortNode
+string SpineSprite
+string StartHost
+string StartHostAsync
+string State = 
+string Steam packet exceeds transfer chunk limit
+string Steam transfer stream is closed
+string SteamId = 
+string SteamWorkshop
+string Step
+string Text = 
+string TextEdit
+string The file is not a JSON object.
+string The participant cancelled the sync.
+string The plugin did not declare this file: 
+string This operation cannot use files.
+string This operation has ended.
+string Title = 
+string Toggled = 
+string TrustedHost
+string TryLoadMod
+string Undo
+string Unmet
+string Unresolved
+string UpdateSource
+string VScrollBar
+string Version = 
+string VerticalPopup
+string Workshop
+string WorkshopId = 
+string [
+string [DPS HostOnly] hidden=
+string [DPS Manager] 
+string [DPS Plugin] 
+string [DPS Recovery] 
+string [DPS Settings] 
+string [DPS Settings] ホストの必須設定を保てないため、ロビーから退出します。
+string [DPS Settings] ラン 
+string [DPS Settings] ロビーを離れたため、元の設定へ戻しました。
+string [DPS Settings] 記録できません: 
+string [DPS Settings] 設定が変わったため、もう一度適用しました: 
+string [DPS Steam] 
+string [DPS Steam] advertising lobby 
+string [DPS Steam] connected: 
+string [DPS Steam] entered the lobby to synchronise
+string [DPS Steam] game join finished: 
+string [DPS Steam] handing over to the game's join (already in the lobby: 
+string [DPS Steam] lobby 
+string [DPS Steam] not advertising the lobby: prepared=
+string [DPS Steam] rejoined the lobby after restart
+string [DPS Steam] rejoining after restart, attempt 
+string [DPS Steam] sent 
+string [DPS Steam] 同期結果を確認していない参加者がいるため、開始を保留しました。
+string [DirectPartySync] 
+string [DirectPartySync] Backup: 
+string [DirectPartySync] MOD list put back to the synced setup; changed=
+string [DirectPartySync] Main menu UI ready; installed=
+string [DirectPartySync] a plugin needs one more restart
+string [DirectPartySync] appearance summary: 
+string [DirectPartySync] appearance: 
+string [DirectPartySync] plugins after restart: 
+string [DirectPartySync] recovered an interrupted sync; kept=
+string [DirectPartySync] recovery: 
+string [DirectPartySync] registry advice: 
+string [DirectPartySync] registry notice shown: 
+string [DirectPartySync] registry notice: 
+string [DirectPartySync] registry: 
+string [DirectPartySync] restart needed: 
+string [DirectPartySync] restore: 
+string [DirectPartySync] settings of other MODs: 
+string [DirectPartySync] settings restore: 
+string [DirectPartySync] update check: 
+string [DirectPartySync] この版の対応ビルドは v0.115.0/5b7e59a8 です。
+string \n
+string \n\n
+string \n\nMOD (
+string \n\n\n
+string ]
+string ] 
+string ^/[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}/releases(/[^\\s]*)?$
+string ^[A-Za-z0-9._-]{1,100}$
+string ^[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}$
+string ^[a-z]{2,3}(-[A-Za-z0-9]+)*$
+string ^\\d{1,20}$
+string ^\\d{4}-\\d{2}-\\d{2}$
+string _Ready
+string _disabled
+string _settingsSaveManager
+string _tables
+string a recommendation needs a target
+string active-backup.txt
+string animations/
+string appearance.back
+string appearance.characters
+string appearance.failed
+string appearance.reset
+string appearance.save
+string application/vnd.github+json
+string apply
+string apply-after-pointer
+string apply-after-step
+string apply-before-pointer
+string apply-before-step
+string applying
+string at
+string audio
+string background
+string backup-
+string backup-*
+string backup.error.aborted
+string backup.error.cycle
+string backup.error.invalid
+string backup.error.modSettings
+string backup.error.none
+string backup.error.ref
+string bad 
+string bad base language
+string bad date
+string bad latest version 
+string bad text in 
+string bad version range 
+string baseLanguage
+string before
+string bgm
+string body
+string bool
+string bottom
+string bundled
+string cache
+string card
+string card-skin
+string card_
+string card_atlas.sprites/
+string cards.sprites/
+string category
+string character
+string character-skin
+string character_select
+string characters/
+string checkbox_ticked
+string checkbox_unticked
+string checked
+string checked_disabled
+string choices
+string commit
+string committed
+string common.andMore
+string common.back
+string common.cancel
+string common.close
+string common.continue
+string common.delete
+string common.noMissing
+string common.ok
+string common.restart
+string common.retry
+string common.save
+string common.searchMods
+string common.searchResults
+string common.stop
+string compatibility
+string conflict
+string content
+string critical
+string cross_version_compat_selection.json
+string cvc-selection-before.json
+string data
+string default
+string default-profile.txt
+string diag.apply
+string diag.conflict.override
+string diag.conflicts.none
+string diag.dependencies.none
+string diag.duplicates.none
+string diag.pck.order
+string diag.proposal.cycle
+string diag.proposal.same
+string diag.section.conflicts
+string diag.section.dependencies
+string diag.section.duplicates
+string diag.section.loaded
+string diag.section.proposal
+string diag.title
+string dialog.error.create
+string dialog.error.unavailable
+string direct
+string direct-party-plan.dps
+string direct-party-plan.json
+string direct-party-plugins.dat
+string direct_party_sync_dialog
+string disabled
+string done
+string dps.
+string dps.cvc
+string dps.mods
+string dps.msg
+string dps.settings
+string dps_party
+string dps_party_protocol
+string dps_party_version
+string dps_party_wire
+string draft
+string efc66a
+string en
+string enabled
+string event
+string exit.body.cancel
+string exit.body.changed
+string exit.body.kept
+string exit.body.left
+string exit.confirm
+string exit.failed
+string exit.title
+string extra
+string file
+string files.error.link
+string files.error.outside
+string fill
+string fixedIn
+string fixedIn needs an entry
+string focus
+string font_color
+string font_disabled_color
+string font_focus_color
+string font_hover_color
+string font_outline_color
+string font_pressed_color
+string font_readonly_color
+string font_size
+string frame
+string game
+string game.error.build
+string game.error.noModSettings
+string game.error.pinMismatch
+string game.error.pinned
+string game.error.restoreFailed
+string game.error.settingsPath
+string game.error.stillNeeded
+string gameplay
+string gameplay-settings.json
+string gameplay.error.modId
+string gameplay.error.tooLarge
+string github
+string github.com
+string godot-pck
+string grabber
+string grabber_highlight
+string grabber_pressed
+string host-selection.json
+string host.error.unsyncedRules
+string hover
+string hover_pressed
+string html_url
+string https://api.github.com/repos/
+string https://github.com/
+string https://steamcommunity.com/sharedfiles/filedetails/?id=
+string https://sts2-modding.github.io/STS2-ModRegistry/registry.json
+string icon_max_width
+string id
+string images/
+string images/ui/
+string impact
+string int
+string interface
+string is_enabled
+string items
+string ja
+string join.autoRestart
+string join.count.changed
+string join.count.disabled
+string join.count.have
+string join.count.new
+string join.details
+string join.fetchSize
+string join.firstSync
+string join.friend
+string join.group.all
+string join.group.changed
+string join.group.disabled
+string join.group.have
+string join.group.new
+string join.group.optional
+string join.host
+string join.kind.changed
+string join.kind.have
+string join.kind.new
+string join.needsReview
+string join.notFriend
+string join.restartNeeded
+string join.saved
+string join.state.disabled
+string join.syncAndJoin
+string join.title
+string join.trusted
+string join.why.dependency
+string join.why.disabled
+string join.why.optional
+string join.why.required
+string journal.error.link
+string journal.error.missingAside
+string journal.error.notObject
+string journal.error.outside
+string journal.error.unknownStep
+string journal.error.unreadable
+string journal.lock
+string jpn
+string json
+string kept
+string key
+string kind
+string lang
+string latest
+string left
+string library
+string list.bullet
+string list.separator
+string local
+string localization/
+string lock.error.busy
+string managed-metadata
+string manager-backups
+string manager.json
+string margin_
+string margin_bottom
+string margin_left
+string margin_right
+string margin_top
+string max
+string min
+string mod
+string mod-list.json
+string modId
+string mod_configs
+string mod_list
+string mod_settings
+string modlist
+string modlist.rewritten.body
+string modlist.rewritten.order
+string modlist.rewritten.title
+string modlist.rewritten.toggled
+string mods
+string modscreen.diagnose
+string modscreen.sync
+string move
+string ms rate=
+string music/
+string name
+string native or non-managed DLL
+string nexus
+string no text in 
+string normal
+string number
+string o
+string observed
+string ok
+string optional
+string order.cycle
+string order.depDisabled
+string order.depMissing
+string order.depUnavailable
+string order.dllConflict
+string order.evidence.dll
+string order.evidence.manifest
+string order.libraryFirst
+string order.reason
+string out=
+string outline_size
+string overlap.body.dependents
+string overlap.body.intro
+string overlap.body.kept
+string overlap.body.party
+string overlap.body.skins
+string overlap.confirm
+string overlap.failed
+string overlap.feature.order
+string overlap.feature.sync
+string overlap.title
+string overrides
+string owned
+string package
+string panel
+string patch
+string path-evidence
+string pending=
+string plan-written
+string plan.diff.files
+string plan.diff.mods
+string plan.diff.settings
+string plan.error.build
+string plan.error.extension
+string plan.error.features
+string plan.error.fileName
+string plan.error.files
+string plan.error.gameplayTargets
+string plan.error.mods
+string plan.error.preserveName
+string plan.error.unreadable
+string plan.json
+string plugin
+string plugin.verify.noHandler
+string pluginApi
+string pluginApi is for plugins only
+string policy
+string popup_cancel_button
+string popup_confirm_button
+string portrait
+string portraits/
+string prerelease
+string pressed
+string previous-backup.txt
+string previous-party
+string private-steam.json
+string profile.error.name
+string profile.error.notFound
+string profile.loaded
+string profile.saved
+string profiles.json
+string progress.average
+string progress.calculating
+string progress.complete
+string progress.done
+string progress.finished
+string progress.left
+string progress.minutes
+string progress.perMod
+string progress.seconds
+string progress.sending
+string progress.speed
+string progress.verifyNote
+string progress.waiting
+string provider
+string publishedFileId
+string queueWait=
+string raw.githubusercontent.com
+string read_only
+string reason
+string recommend
+string recommendation
+string recommendations
+string recommended
+string recovered.body
+string recovered.kept
+string recovered.title
+string reference-only
+string refused
+string registry
+string registry has a wrong shape: 
+string registry is not valid JSON: 
+string registry is too large
+string registry-cache.json
+string registry-ignore.json
+string registry-source.json
+string registry.actionIncompatible
+string registry.actionMissing
+string registry.actionRetire
+string registry.actionUpdate
+string registry.close
+string registry.critical
+string registry.ignore
+string registry.ignoreHint
+string registry.incompatible
+string registry.kindMod
+string registry.kindPatch
+string registry.kindPlugin
+string registry.missing
+string registry.noPage
+string registry.note
+string registry.noticeClose
+string registry.noticeNote
+string registry.noticeTitle
+string registry.open
+string registry.optional
+string registry.recommended
+string registry.retire
+string registry.show
+string registry.summary
+string registry.summaryCritical
+string registry.targetSeparator
+string registry.targets
+string registry.title
+string registry.update
+string registry.versionNone
+string registry.versionUnknown
+string registry.versions
+string registry.versionsInstalled
+string registry: keeping the data in use: 
+string registry: the 
+string registry: the cache could not be written: 
+string registry: the choice could not be saved: 
+string registry: the fetched data is older than the data in use; ignored
+string registry: the hidden advice could not be read: 
+string registry: the notice could not be remembered: 
+string relayed
+string releasePage
+string release_info.json
+string repository
+string required
+string res://
+string res://images/atlases/
+string res://images/ui/reward_screen/reward_banner.png
+string res://images/ui/reward_screen/reward_item_button.png
+string res://images/ui/reward_screen/reward_panel.png
+string res://themes/fonts/jpn/noto_sans_cjkjp_bold_shared.tres
+string res://themes/kreon_bold_shared.tres
+string restart.again.body
+string restart.again.title
+string restore-after-pointer
+string restore-after-step
+string restore-after-sweep
+string restore-before-pointer
+string restore-before-step
+string restore.changed.body
+string restore.changed.title
+string restore.confirm
+string restore.replace
+string restored
+string restored-party
+string restoring
+string resume.button
+string resume.error.failed
+string resume.error.full
+string resume.error.notFound
+string resume.error.previous
+string resume.error.timeout
+string resume.restore
+string resume.step.connecting
+string resume.step.done
+string resume.step.joining
+string resume.step.loading
+string resume.step.verifying
+string resume.title
+string right
+string rng
+string run-settings.json
+string runs
+string s for the send queue
+string s, 
+string s/
+string safemode.body
+string safemode.confirm
+string safemode.party.body
+string safemode.party.title
+string safemode.title
+string saved a copy of
+string saves/current_run_mp.save
+string scenes/ui/
+string schema
+string scripts/
+string scroll
+string seed
+string select
+string separation
+string settings
+string settings-definitions
+string settings-undo.json
+string settings.apply.aborted
+string settings.current.item
+string settings.def.choicesInvalid
+string settings.def.choicesMany
+string settings.def.choicesNeeded
+string settings.def.fieldInvalid
+string settings.def.fieldNumber
+string settings.def.impactLong
+string settings.def.itemNotObject
+string settings.def.keyDuplicate
+string settings.def.keyInvalid
+string settings.def.minMax
+string settings.def.minOverMax
+string settings.def.modId
+string settings.def.notObject
+string settings.def.otherVersion
+string settings.def.requiredBool
+string settings.def.schema
+string settings.def.settings
+string settings.def.tooLarge
+string settings.def.typeUnsupported
+string settings.def.unreadable
+string settings.def.versions
+string settings.describe.header
+string settings.describe.item
+string settings.describe.more
+string settings.describe.unmet
+string settings.error.tooMany
+string settings.impact.unknown
+string settings.line.reason
+string settings.note.afterMismatch
+string settings.note.claimed
+string settings.note.conflict
+string settings.note.mismatch
+string settings.note.noBefore
+string settings.note.noProvider
+string settings.note.tie
+string settings.reason.conflict
+string settings.reason.duplicate
+string settings.reason.itemInvalid
+string settings.reason.listInvalid
+string settings.reason.noProvider
+string settings.reason.outOfRange
+string settings.reason.rangeHere
+string settings.reason.tie
+string settings.reason.unknown
+string settings.reason.unreadable
+string settings.save
+string settings.tag.optional
+string settings.tag.required
+string settings.unmet.optional
+string settings.unmet.required
+string settings.value.none
+string settingsfile.error.noMods
+string settingsfile.error.unreadable
+string settingsflow.cancelled
+string settingsflow.cannotRevert.confirm
+string settingsflow.cannotRevert.intro
+string settingsflow.cannotRevert.title
+string settingsflow.cannotRevert.warn
+string settingsflow.norecord.body
+string settingsflow.norecord.cancel
+string settingsflow.norecord.confirm
+string settingsflow.norecord.title
+string settingsflow.overdue.choose
+string settingsflow.overdue.intro
+string settingsflow.overdue.note
+string settingsflow.overdue.title
+string settingsflow.overdue.wait
+string settingsflow.timeout
+string severity
+string share.category.audio
+string share.category.cardSkin
+string share.category.characterSkin
+string share.category.compatibility
+string share.category.content
+string share.category.gameplay
+string share.category.interface
+string share.category.library
+string share.category.personal
+string share.category.unclassified
+string share.category.voice
+string share.count.shared
+string share.count.unshared
+string share.create
+string share.createUnshared
+string share.desyncWarning
+string share.detail.fixed
+string share.detail.neededBy
+string share.detail.noNote
+string share.detail.requires
+string share.hostOnly
+string share.missing
+string share.profile.defaultNote
+string share.profile.empty
+string share.profile.fromList
+string share.profile.heading
+string share.profile.isDefault
+string share.profile.load
+string share.profile.loadedNamed
+string share.profile.loadedUnlocked
+string share.profile.makeDefault
+string share.profile.name
+string share.profile.row
+string share.profile.saved
+string share.profile.savedNamed
+string share.profile.unsetTip
+string share.resetChoices
+string share.selectCosmetics
+string share.source.local
+string share.state.dependency
+string share.state.hostOnly
+string share.state.optional
+string share.state.required
+string share.state.unshared
+string share.title
+string share.transferSize
+string share.unlock
+string share.unlock.body1
+string share.unlock.body2
+string share.unlock.confirm
+string share.unlock.tip
+string share.unlock.title
+string share.unshared.title
+string share.viewUnshared
+string shared
+string skin.bundled.audio
+string skin.bundled.cards
+string skin.bundled.dll
+string skin.bundled.other
+string skin.bundled.packs
+string skin.bundled.ui
+string skin.bundled.voice
+string skin_changer.json
+string snapshot.error.asset
+string snapshot.error.depExcluded
+string snapshot.error.depNotLoaded
+string snapshot.error.duplicate
+string snapshot.error.files
+string snapshot.error.manifest
+string snapshot.error.state
+string source
+string sources
+string start_time
+string startup-pending.json
+string state.json
+string steam.error.closed
+string steam.error.connectionLost
+string steam.error.hostChanged
+string steam.error.noHost
+string steam.error.notHosting
+string steam.error.notLaunched
+string steam.error.peerLeft
+string steam.error.queue
+string steam.error.register
+string steam.error.silence
+string steam.error.transfer
+string steamWorkshop
+string steamcommunity.com
+string sync.accepting
+string sync.action.differs
+string sync.action.new
+string sync.action.reuse
+string sync.allHave
+string sync.applyingSettings
+string sync.approve.body
+string sync.approve.confirm
+string sync.approve.title
+string sync.cancelOp
+string sync.cancelledOp
+string sync.categoryHeader
+string sync.classifying
+string sync.compared
+string sync.compat
+string sync.connecting
+string sync.creatingLobby
+string sync.describe.disabled
+string sync.describe.files
+string sync.describe.gameplay
+string sync.describe.order
+string sync.error.branch
+string sync.error.branch2
+string sync.error.hostLost
+string sync.error.mismatch
+string sync.error.notClassified
+string sync.error.oldHost
+string sync.estimate
+string sync.estimateResult
+string sync.heading
+string sync.hint.guest
+string sync.hint.host
+string sync.hostChanged
+string sync.hostFromSave
+string sync.hostWarning.body
+string sync.hostWarning.confirm
+string sync.hostWarning.hide
+string sync.hostWarning.title
+string sync.invite
+string sync.keep
+string sync.lobbyFailed
+string sync.missingDep
+string sync.noResume
+string sync.prepared
+string sync.preparingHave
+string sync.profile.default
+string sync.profile.load
+string sync.profile.loadedDefault
+string sync.profile.placeholder
+string sync.receive.body
+string sync.receive.title
+string sync.received
+string sync.reject
+string sync.requiredFeature
+string sync.resetSelection
+string sync.restartJoin
+string sync.restore.body
+string sync.restore.confirm
+string sync.restore.title
+string sync.restoreRestart
+string sync.returnLobby
+string sync.review
+string sync.reviewShared
+string sync.searchShared
+string sync.settingsRefused
+string sync.settingsRefused.hint
+string sync.startSharing
+string sync.state.dependency
+string sync.status.aborted
+string sync.status.ready
+string sync.status.restarting
+string sync.status.unknown
+string sync.stopSharing
+string sync.stopped
+string sync.summary
+string sync.syncing
+string sync.tip.required
+string sync.trustHost
+string sync.unclassified.body
+string sync.unclassified.confirm
+string sync.unclassified.title
+string sync.verified
+string syncPolicy
+string tag_name
+string target
+string targets
+string temp-written
+string text
+string the registry address is not allowed
+string the registry server answered 
+string told:
+string top
+string transfer-
+string transfer.error.changed
+string transfer.error.deleted
+string transfer.error.duplicateFile
+string transfer.error.expandSize
+string transfer.error.hash
+string transfer.error.library
+string transfer.error.link
+string transfer.error.manifestMismatch
+string transfer.error.metadataLarge
+string transfer.error.missingFiles
+string transfer.error.modFiles
+string transfer.error.modSize
+string transfer.error.noMetadata
+string transfer.error.receiveFiles
+string transfer.error.required
+string transfer.error.sendSize
+string transfer.error.sizeMismatch
+string transfer.error.verify
+string transfer.status.checking
+string transfer.status.compare
+string transfer.status.file
+string transfer.status.received
+string transfer.status.sending
+string trust.resetWarning
+string trust.revoke
+string trust.revokeAll
+string trust.revokeAll.confirm
+string trust.row
+string trust.title
+string type
+string ui_atlas.sprites/
+string unchecked
+string unchecked_disabled
+string unclassified
+string unknown category
+string unknown kind
+string unknown severity
+string unknown sync policy
+string unsupported registry schema
+string update-source.json
+string update.available.body
+string update.available.title
+string update.hostOld
+string update.later
+string update.localOld
+string update.mismatch.title
+string update.oldVersion
+string update.openPage
+string update.versions
+string update.who.host
+string update.who.local
+string updated
+string url
+string utility
+string v0.115.0/5b7e59a8
+string value
+string verify.assemblyHash
+string verify.assemblyNoFile
+string verify.extraGameplay
+string verify.fileChanged
+string verify.match
+string verify.notLoaded
+string verify.notOnHost
+string verify.order
+string verify.otherVersion
+string version
+string versions
+string voice
+string waited 
+string www.nexusmods.com
+string yyyy-MM-dd
+string yyyy-MM-dd HH:mm
+string yyyyMMdd-HHmmss-fffffff
+string {
+string |
+string }
+string —
+string …
+string ▶ 
+string ✓ 
+string 　
+string 　 
+string 、本体は 
+string 「
+string 」: 
+string 」を元に戻せません。
+string 」を読めません。
+string 」を適用できません。
+string 〜
+string プラグインの ID がありません。
+string ホストまたは参加を始めた後は登録できません。
+string ロビーの通信を止めます。
+string 同じ ID のプラグインが登録済みです。
+string 対応する API が違います(
+string 登録に失敗しました。
+string 設定の元の値の記録を読めません。
+string 設定の同期を止めます。
+string 設定を読めません。

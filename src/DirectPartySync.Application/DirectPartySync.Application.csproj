@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DirectPartySync.Contracts\DirectPartySync.Contracts.csproj" />
+    <ProjectReference Include="..\DirectPartySync.Domain\DirectPartySync.Domain.csproj" />
+    <InternalsVisibleTo Include="DirectPartySync.Infrastructure" />
+    <InternalsVisibleTo Include="DirectPartySync.Presentation" />
+    <InternalsVisibleTo Include="UnitTests" />
+    <InternalsVisibleTo Include="I18nTests" />
+    <EmbeddedResource Include="..\..\lang\*.json" LogicalName="DirectPartySync.lang.%(Filename).json" />
+  </ItemGroup>
+</Project>

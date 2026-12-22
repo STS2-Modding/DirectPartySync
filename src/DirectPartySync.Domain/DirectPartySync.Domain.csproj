@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="DirectPartySync.Application" />
+    <InternalsVisibleTo Include="DirectPartySync.Infrastructure" />
+    <InternalsVisibleTo Include="DirectPartySync.Presentation" />
+    <InternalsVisibleTo Include="UnitTests" />
+    <InternalsVisibleTo Include="I18nTests" />
+  </ItemGroup>
+</Project>

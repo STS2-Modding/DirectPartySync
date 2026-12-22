@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net9.0</TargetFramework><OutputType>Exe</OutputType><UseAppHost>false</UseAppHost><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup></ItemGroup><ItemGroup>
+    <Compile Include="../../src/DirectPartySync.Domain/**/*.cs" Exclude="../../src/DirectPartySync.Domain/bin/**;../../src/DirectPartySync.Domain/obj/**" />
+    <Compile Include="../../src/DirectPartySync.Application/Ports/IStagedPackage.cs" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Files/*.cs" />
+    <Compile Include="../../src/DirectPartySync.Application/Localization/*.cs" />
+    <EmbeddedResource Include="../../lang/*.json" LogicalName="DirectPartySync.lang.%(Filename).json" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Transfer/PackageArchive.cs" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Transfer/TransferProtocol.cs" />
+    <Compile Include="../../src/DirectPartySync.Infrastructure/Inspection/*.cs" />
+    <Using Include="DirectPartySync.Application" />
+    <Using Include="DirectPartySync.Domain" />
+    <Using Include="DirectPartySync.Infrastructure" />
+    <Using Include="DirectPartySync.Application.Loc" Static="true" />
+</ItemGroup></Project>

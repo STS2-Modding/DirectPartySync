@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shipped DLL: every layer's sources in one assembly. The layer projects check the dependency direction. -->
+  <PropertyGroup>
+    <AssemblyName>DirectPartySync</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\DirectPartySync.Contracts\**\*.cs;..\DirectPartySync.Contracts.Ui\**\*.cs;..\DirectPartySync.Domain\**\*.cs;..\DirectPartySync.Application\**\*.cs;..\DirectPartySync.Infrastructure\**\*.cs;..\DirectPartySync.Presentation\**\*.cs"
+             Exclude="..\*\bin\**;..\*\obj\**;..\*\GlobalUsings.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\DirectPartySync.Infrastructure\Registry\registry.json" LogicalName="DirectPartySync.registry.json" />
+    <EmbeddedResource Include="..\..\lang\*.json" LogicalName="DirectPartySync.lang.%(Filename).json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Live" />
+    <Reference Include="sts2" HintPath="$(GameData)\sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(GameData)\GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameData)\0Harmony.dll" Private="false" />
+    <Reference Include="Steamworks.NET" HintPath="$(GameData)\Steamworks.NET.dll" Private="false" />
+  </ItemGroup>
+</Project>
