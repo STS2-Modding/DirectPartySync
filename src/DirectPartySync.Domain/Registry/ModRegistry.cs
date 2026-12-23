@@ -3,6 +3,10 @@ using System.Text.RegularExpressions;
 namespace DirectPartySync.Domain;
 
 internal enum SyncPolicy { Shared, Optional, Local }
+
+/// <summary>How sure the registry is about an entry's category. Only a confirmed entry can decide anything: an inferred
+/// one is a guess from tags and words, and an unverified one has nothing behind it.</summary>
+internal enum Classification { Confirmed, Inferred, Unverified }
 internal enum AdviceSeverity { Critical, Recommended, Optional }
 internal enum AdviceKind { Mod, Patch, Plugin }
 
@@ -43,9 +47,27 @@ internal sealed record RegistrySources(string? WorkshopId, string? WorkshopUrl, 
         uri.IsDefaultPort && uri.UserInfo.Length == 0 ? uri.AbsoluteUri : null;
 }
 
-/// <summary>What the registry knows about one MOD. A category of null means no opinion: that MOD is judged by its files.</summary>
+/// <summary>What the registry knows about one MOD. A category of null means no opinion: that MOD is judged by its files.
+/// Id is the registry's own name for the entry. ManifestIds are the ids the MOD has in its manifest (an older entry's Id is
+/// also its manifest id; a newer entry may not know them and then lists none), and the Workshop item in the sources
+/// finds the MOD too. How sure the category is (Sure) and how sure the manifest ids are (ManifestSure) are kept apart.
+/// A policy is only kept for a confirmed entry.</summary>
 internal sealed record RegistryMod(string Id, string Name, ShareCategory? Category, SyncPolicy? Policy, VersionRange? Versions,
-    RegistrySources Sources, LocalizedText? Reason);
+    RegistrySources Sources, LocalizedText? Reason, Classification Sure = Classification.Confirmed, string[]? ManifestIds = null,
+    Classification ManifestSure = Classification.Confirmed)
+{
+    internal string[] Manifests => ManifestIds ?? [Id];
+}
+
+/// <summary>The registry's answer for one installed MOD. Sure is the less certain of the two things the answer rests on:
+/// how sure the category is, and (when the MOD was found by its manifest id) how sure that id is. NeedsReview means the
+/// registry contradicts itself about this MOD, so it gives no answer: the order of the file never decides.</summary>
+internal sealed record RegistryMatch(RegistryMod? Entry, Classification Sure, bool NeedsReview)
+{
+    internal static readonly RegistryMatch None = new(null, Classification.Unverified, false);
+    internal bool Confirmed => Entry != null && Sure == Classification.Confirmed;
+    internal ShareCategory? Category => Entry?.Category;
+}
 
 internal sealed record AdviceTarget(string Id, VersionRange? Versions);
 
@@ -83,7 +105,8 @@ internal sealed class ModRegistry
     internal string BaseLanguage { get; }
     internal IReadOnlyList<RegistryMod> Mods { get; }
     internal IReadOnlyList<RegistryAdvice> Advice { get; }
-    private readonly Dictionary<string, RegistryMod> byId = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<RegistryMod>> byManifest = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<RegistryMod>> byWorkshop = new(StringComparer.Ordinal);
 
     internal ModRegistry(int schema, string updated, string baseLanguage, IEnumerable<RegistryMod> mods, IEnumerable<RegistryAdvice> advice)
     {
@@ -91,12 +114,58 @@ internal sealed class ModRegistry
         Updated = updated;
         BaseLanguage = baseLanguage;
         Mods = mods.ToArray();
-        foreach (var mod in Mods) byId.TryAdd(mod.Id, mod);
+        foreach (var mod in Mods)
+        {
+            foreach (string manifest in mod.Manifests) Add(byManifest, manifest, mod);
+            if (mod.Sources.WorkshopId is { } workshop) Add(byWorkshop, workshop, mod);
+        }
         Advice = advice.ToArray();
     }
 
-    /// <summary>The entry for this MOD, or none when the entry limits itself to versions that this one is not.
-    /// A version that cannot be read matches no limit.</summary>
-    internal RegistryMod? Find(string id, string? version = null) =>
-        byId.TryGetValue(id, out var mod) && (mod.Versions == null || mod.Versions.Matches(version)) ? mod : null;
+    private static void Add(Dictionary<string, List<RegistryMod>> index, string key, RegistryMod mod)
+    {
+        if (!index.TryGetValue(key, out var list)) index[key] = list = [];
+        list.Add(mod);
+    }
+
+    /// <summary>The entry for this MOD, or none (also none when the registry needs review for it). See <see cref="Match"/>.</summary>
+    internal RegistryMod? Find(string id, string? version = null, string? workshopId = null, bool itemHoldsSeveral = false) =>
+        Match(id, version, workshopId, itemHoldsSeveral).Entry;
+
+    /// <summary>The registry's answer for this MOD, found by its manifest id and by the Steam Workshop item it came from.
+    /// An entry that limits itself to versions this one is not is passed over (a version that cannot be read matches no
+    /// limit). Rules, none of which depends on the order of the file:
+    /// <list type="bullet">
+    /// <item>The item's entry names the MOD's manifest id, or does not name any: otherwise the data contradicts itself and
+    /// the answer is "needs review". An entry that does not know its manifest ids says nothing about one MOD of an item that
+    /// holds several, so it is passed over then.</item>
+    /// <item>The most certain entries decide. If they disagree about the category or the policy, the answer is "needs
+    /// review" and not a pick of the first.</item></list></summary>
+    /// <param name="itemHoldsSeveral">Several installed MODs came from this Workshop item.</param>
+    internal RegistryMatch Match(string id, string? version = null, string? workshopId = null, bool itemHoldsSeveral = false)
+    {
+        bool Limited(RegistryMod mod) => mod.Versions == null || mod.Versions.Matches(version);
+        var found = new List<(RegistryMod Mod, Classification Sure)>();
+        RegistryMod? item = null;
+        if (workshopId != null && byWorkshop.TryGetValue(workshopId, out var items))
+        {
+            var current = items.Where(Limited).ToArray();
+            if (current.Length > 1) return new RegistryMatch(null, Classification.Unverified, true);
+            item = current.FirstOrDefault();
+        }
+        if (item != null)
+        {
+            bool named = item.Manifests.Length > 0;
+            if (named && !item.Manifests.Contains(id, StringComparer.OrdinalIgnoreCase)) return new RegistryMatch(null, Classification.Unverified, true);
+            if (named || !itemHoldsSeveral) found.Add((item, item.Sure));
+        }
+        if (byManifest.TryGetValue(id, out var named2))
+            foreach (var mod in named2.Where(Limited).Where(mod => mod != item))
+                found.Add((mod, (Classification)Math.Max((int)mod.Sure, (int)mod.ManifestSure)));
+        if (found.Count == 0) return RegistryMatch.None;
+        var top = found.Min(entry => entry.Sure);
+        var best = found.Where(entry => entry.Sure == top).Select(entry => entry.Mod).ToArray();
+        if (best.Select(mod => (mod.Category, mod.Policy)).Distinct().Count() > 1) return new RegistryMatch(null, Classification.Unverified, true);
+        return new RegistryMatch(best[0], top, false);
+    }
 }

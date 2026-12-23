@@ -492,5 +492,8 @@
   "registry.noticeTitle": "MOD updates to check",
   "registry.noticeNote": "Nothing is installed, updated or removed from here. This is shown once for each change.",
   "registry.noticeClose": "Got it",
-  "registry.targetSeparator": ", "
+  "registry.targetSeparator": ", ",
+  "diag.section.registry": "■ MODs the registry needs review for",
+  "diag.registry.none": "None.",
+  "diag.registry.review": "{0}: the registry contradicts itself, so it is not used for classification."
 }

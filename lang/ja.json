@@ -492,5 +492,8 @@
   "registry.noticeTitle": "確認したい MOD の更新",
   "registry.noticeNote": "ここで導入・更新・削除は行いません。変化があったときに、一度だけ表示します。",
   "registry.noticeClose": "確認した",
-  "registry.targetSeparator": "、"
+  "registry.targetSeparator": "、",
+  "diag.section.registry": "■ レジストリで要確認の MOD",
+  "diag.registry.none": "ありません。",
+  "diag.registry.review": "{0}: レジストリの登録が食い違っているため、分類には使いません。"
 }

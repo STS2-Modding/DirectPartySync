@@ -24,40 +24,53 @@ internal static class ShareSelection
         (ShareCategory.Personal, "share.category.personal"), (ShareCategory.Unclassified, "share.category.unclassified")
     ];
 
-    /// <summary>Whether the registry lists this MOD as a library, which load order proposals put first.</summary>
-    internal static bool IsLibrary(string id, string? version, ModRegistry? registry) =>
-        registry?.Find(id, version)?.Category == ShareCategory.Library;
+    /// <summary>Whether the registry lists this MOD as a library, which load order proposals put first. Only a confirmed
+    /// entry counts: a guess must not move a MOD in the load order.</summary>
+    internal static bool IsLibrary(string id, string? version, ModRegistry? registry, string? workshopId = null, bool itemHoldsSeveral = false) =>
+        registry?.Match(id, version, workshopId, itemHoldsSeveral) is { Confirmed: true, Category: ShareCategory.Library };
 
     /// <summary>The registry's say on whether a MOD is on by default. A MOD that changes the game, or that a plugin classifies,
     /// is not up to the registry.</summary>
-    internal static bool? RegistryPreset(string id, string? version, bool gameplay, ShareCategory? given, ModRegistry? registry) =>
-        gameplay || given != null ? null : registry?.Find(id, version)?.Policy switch
+    /// <param name="guessed">The category came from an inferred entry: nothing is then on by default.</param>
+    internal static bool? RegistryPreset(string id, string? version, bool gameplay, ShareCategory? given, ModRegistry? registry,
+        string? workshopId = null, bool guessed = false, bool itemHoldsSeveral = false) =>
+        gameplay || given != null ? null : guessed ? false : registry?.Match(id, version, workshopId, itemHoldsSeveral) is { Confirmed: true, Entry: { } entry } ? entry.Policy switch
         {
             SyncPolicy.Shared => true, SyncPolicy.Optional or SyncPolicy.Local => false, _ => null
-        };
+        } : null;
 
     /// <summary>The order is: a plugin that knows the MOD, the manifest's gameplay flag, the registry, then what the files show.
     /// The registry never overrides the first two, so it cannot make a gameplay MOD optional.</summary>
     /// <param name="given">What a plugin that knows this MOD says it is.</param>
     internal static ShareCategory Classify(string id, bool gameplay, Inspection scan, bool isDependency, ShareCategory? given = null,
-        ModRegistry? registry = null, string? version = null)
+        ModRegistry? registry = null, string? version = null, string? workshopId = null, bool itemHoldsSeveral = false) =>
+        Describe(id, gameplay, scan, isDependency, given, registry, version, workshopId, itemHoldsSeveral).Category;
+
+    /// <summary>Classify, and whether the answer is only a guess of an inferred registry entry. That entry is asked last:
+    /// it fills in a MOD that nothing else could place, and never overrides what a plugin, the manifest, a confirmed entry
+    /// or the files say.</summary>
+    internal static (ShareCategory Category, bool Guessed) Describe(string id, bool gameplay, Inspection scan, bool isDependency,
+        ShareCategory? given = null, ModRegistry? registry = null, string? version = null, string? workshopId = null,
+        bool itemHoldsSeveral = false)
     {
-        if (given is { } known) return known;
+        if (given is { } known) return (known, false);
         var kinds = scan.Features.Select(feature => feature.Kind).ToHashSet();
         bool content = scan.Packs.Any(pack => pack.Resources?.Any(path => path.Contains("localization/") &&
             (path.EndsWith("/cards.json") || path.EndsWith("/relics.json") || path.EndsWith("/characters.json"))) == true);
-        if (gameplay) return content ? ShareCategory.Content : ShareCategory.Gameplay;
-        if (registry?.Find(id, version)?.Category is { } listed) return listed;
-        if (SkinClassification.Describe(scan) != null) return ShareCategory.CharacterSkin;
-        if (kinds.Overlaps([FeatureKind.CardIllustration, FeatureKind.CardFrame])) return ShareCategory.CardSkin;
-        if (kinds.Overlaps([FeatureKind.CombatVoice, FeatureKind.EventVoice, FeatureKind.SelectVoice])) return ShareCategory.Voice;
+        if (gameplay) return (content ? ShareCategory.Content : ShareCategory.Gameplay, false);
+        var entry = registry?.Match(id, version, workshopId, itemHoldsSeveral) ?? RegistryMatch.None;
+        if (entry is { Confirmed: true, Category: { } listed }) return (listed, false);
+        if (SkinClassification.Describe(scan) != null) return (ShareCategory.CharacterSkin, false);
+        if (kinds.Overlaps([FeatureKind.CardIllustration, FeatureKind.CardFrame])) return (ShareCategory.CardSkin, false);
+        if (kinds.Overlaps([FeatureKind.CombatVoice, FeatureKind.EventVoice, FeatureKind.SelectVoice])) return (ShareCategory.Voice, false);
         if (kinds.Overlaps([FeatureKind.Spine, FeatureKind.Model, FeatureKind.Animation, FeatureKind.SelectScreen,
-                FeatureKind.Portrait]) && scan.Packs.Length > 0) return ShareCategory.CharacterSkin;
+                FeatureKind.Portrait]) && scan.Packs.Length > 0) return (ShareCategory.CharacterSkin, false);
         // A skin that a fix-up MOD depends on is still a skin, so this comes after the looks.
-        if (isDependency) return ShareCategory.Library;
-        if (kinds.Overlaps([FeatureKind.Music, FeatureKind.Sound]) && scan.Packs.Length > 0) return ShareCategory.Audio;
-        if (kinds.Contains(FeatureKind.Interface)) return ShareCategory.Interface;
-        return ShareCategory.Unclassified;
+        if (isDependency) return (ShareCategory.Library, false);
+        if (kinds.Overlaps([FeatureKind.Music, FeatureKind.Sound]) && scan.Packs.Length > 0) return (ShareCategory.Audio, false);
+        if (kinds.Contains(FeatureKind.Interface)) return (ShareCategory.Interface, false);
+        if (entry is { Entry: not null, Confirmed: false, Category: { } guess }) return (guess, true);
+        return (ShareCategory.Unclassified, false);
     }
 
     internal static bool DefaultOn(ShareCategory category) => category is ShareCategory.Gameplay or ShareCategory.Content or

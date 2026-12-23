@@ -81,7 +81,20 @@ internal sealed class GameModRepository(Func<ModRegistry> registry) : IGameMods
     public IEnumerable<string> Files(string path) => ModCatalog.Files(path);
     public Inspection Inspect(string root, IEnumerable<string> files) => ModCatalog.Inspect(root, files);
 
-    public bool IsLibrary(ManagedMod mod) => ShareSelection.IsLibrary(mod.Id, mod.Version, registry()) || GameFiles.Extension.Category(
+    /// <summary>Whether several of these MODs came from the one Workshop item.</summary>
+    private static bool HoldsSeveral(string? item, IEnumerable<ManagedMod> all) => item != null &&
+        all.Where(mod => WorkshopFolder.IdOf(mod.Path) == item).Select(mod => mod.Id).Distinct(StringComparer.OrdinalIgnoreCase).Skip(1).Any();
+
+    public IEnumerable<string> RegistryReview()
+    {
+        var all = Catalog().Where(mod => mod.LoadedOrder >= 0).ToArray();
+        var listed = registry();
+        return all.Where(mod => listed.Match(mod.Id, mod.Version, WorkshopFolder.IdOf(mod.Path),
+            HoldsSeveral(WorkshopFolder.IdOf(mod.Path), all)).NeedsReview).Select(mod => mod.Id).Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+
+    public bool IsLibrary(ManagedMod mod) => ShareSelection.IsLibrary(mod.Id, mod.Version, registry(), WorkshopFolder.IdOf(mod.Path),
+        WorkshopFolder.IdOf(mod.Path) is { } item && HoldsSeveral(item, Catalog())) || GameFiles.Extension.Category(
         new Contracts.ModFacts(mod.Id, mod.Path, mod.Gameplay, ModCatalog.Files(mod.Path).ToArray())) == ShareCategory.Library;
 
     public async Task<ScannedMod[]> ScanShareCandidates()
@@ -98,6 +111,8 @@ internal sealed class GameModRepository(Func<ModRegistry> registry) : IGameMods
                 StringComparer.OrdinalIgnoreCase);
         var needed = loaded.SelectMany(mod => mod.Dependencies).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var listed = registry();
+        var inItem = loaded.Select(mod => (Item: WorkshopFolder.IdOf(mod.Path), mod.Id)).Where(mod => mod.Item != null).Distinct()
+            .GroupBy(mod => mod.Item!).ToDictionary(group => group.Key, group => group.Count());
         return await Task.Run(() => loaded.Select(mod =>
         {
             var paths = ModCatalog.Files(mod.Path);
@@ -108,10 +123,12 @@ internal sealed class GameModRepository(Func<ModRegistry> registry) : IGameMods
             var files = paths.ToArray();
             var scan = ModCatalog.Inspect(mod.Path, files);
             var given = GameFiles.Extension.Category(new Contracts.ModFacts(mod.Id, mod.Path, mod.Gameplay, files));
-            return new ScannedMod(new ShareCandidate(mod.Id,
-                    ShareSelection.Classify(mod.Id, mod.Gameplay, scan, needed.Contains(mod.Id), given, listed, mod.Version),
+            string? workshop = WorkshopFolder.IdOf(mod.Path);
+            bool several = workshop != null && inItem.GetValueOrDefault(workshop) > 1;
+            var (category, guessed) = ShareSelection.Describe(mod.Id, mod.Gameplay, scan, needed.Contains(mod.Id), given, listed, mod.Version, workshop, several);
+            return new ScannedMod(new ShareCandidate(mod.Id, category,
                     mod.Dependencies, required.Contains(mod.Id), adding.Contains(mod.Id),
-                    ShareSelection.RegistryPreset(mod.Id, mod.Version, mod.Gameplay, given, listed)),
+                    ShareSelection.RegistryPreset(mod.Id, mod.Version, mod.Gameplay, given, listed, workshop, guessed, several)),
                 $"{mod.Name} {mod.Version}", files.Where(PlanRules.IsAsset).Sum(path => new FileInfo(path).Length),
                 descriptions.GetValueOrDefault(mod.Id, ""),
                 mod.Source == "SteamWorkshop" ? "Workshop" : T("share.source.local"));

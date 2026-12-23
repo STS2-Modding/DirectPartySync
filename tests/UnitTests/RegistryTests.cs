@@ -28,7 +28,7 @@ static class RegistryTests
     static string Json(string mods = "", string recs = "", string schema = "1", string updated = "2026-12-22", string extra = "") =>
         $$"""{ "schema": {{schema}}, "updated": "{{updated}}", "baseLanguage": "ja", "mods": [{{mods}}], "recommendations": [{{recs}}]{{extra}} }""";
 
-    static string ModJson(string id, string? category = null, string? policy = null, string? versions = null) =>
+    static string ModJson(string id, string? category = null, string? policy = null, string? versions = null, string? manifestStatus = "confirmed") =>
         $$"""{ "id": "{{id}}", "name": "{{id}}"{{(category == null ? "" : $", \"category\": \"{category}\"")}}{{(policy == null ? "" : $", \"syncPolicy\": \"{policy}\"")}}{{(versions == null ? "" : $", \"versions\": \"{versions}\"")}} }""";
 
     static string Rec(string id, string targets, string add, string? addVersions = ">=1.0.0", string severity = "critical", string? game = null,
@@ -49,9 +49,114 @@ static class RegistryTests
         catch (InvalidDataException) { return true; }
     }
 
+    static string Entry(string id, string? manifests, string? workshop, string? classification = null, string? category = "content",
+        string? policy = null, string? versions = null, string? manifestStatus = "confirmed") =>
+        $$"""{ "id": "{{id}}", "name": "{{id}}"{{(category == null ? "" : $", \"category\": \"{category}\"")}}{{(classification == null ? "" : $", \"classification\": \"{classification}\"")}}{{(policy == null ? "" : $", \"syncPolicy\": \"{policy}\"")}}{{(versions == null ? "" : $", \"versions\": \"{versions}\"")}}{{(manifests == null ? "" : $", \"manifestIds\": {manifests}")}}{{(manifests == null || manifestStatus == null ? "" : $", \"manifestStatus\": \"{manifestStatus}\"")}}{{(workshop == null ? "" : $", \"sources\": {{ \"steamWorkshop\": {{ \"publishedFileId\": \"{workshop}\" }} }}")}} }""";
+
+    // Entries that name a MOD by its Workshop item or by manifest ids of their own, and how sure they are.
+    static void Workshop(Action<bool, string> check, Inspection scan)
+    {
+        var reg = (params string[] mods) => RegistryParser.Parse(Json(string.Join(",", mods)));
+        var old = reg(ModJson("Old", "content", "shared"));
+        check(old.Find("Old") != null && old.Find("Old")!.Sure == Classification.Confirmed && old.Find("Old")!.Manifests.SequenceEqual(["Old"]), "an entry without the new fields is confirmed and named by its id");
+
+        var named = reg(Entry("ws-1", """["RealId", "Second"]""", "111", "inferred"));
+        check(named.Find("RealId") != null && named.Find("second") != null, "found by any manifest id, in any letter case");
+        check(named.Find("ws-1") == null, "the registry's own id is not a manifest id");
+        check(named.Find("Second", null, "111")?.Id == "ws-1", "found by the Workshop item it came from, when its manifest id is one the entry names");
+        check(named.Find("Other", null, "111") == null && named.Match("Other", null, "111").NeedsReview, "a manifest id the item's entry does not name needs review");
+        check(named.Find("Other", null, "112") == null && named.Find("Other") == null, "another item or no item finds nothing");
+
+        var unknown = reg(Entry("ws-2", "null", "222", "unverified", category: null));
+        check(unknown.Find("ws-2") == null && unknown.Find("x", null, "222")?.Id == "ws-2", "an entry with unknown manifest ids is found by its Workshop item only");
+        check(Rejects(Json(Entry("ws-3", "null", null, "inferred"))), "an entry nobody could find is refused");
+        check(Rejects(Json(Entry("ws-4", """["A b"]""", "1", "inferred"))), "a manifest id with odd characters is refused");
+        check(Rejects(Json(Entry("ws-5", "[]", "1", "sure"))), "an unknown classification is refused");
+        check(Rejects(Json(Entry("ws-5b", "[]", "1", "inferred", manifestStatus: "maybe"))), "an unknown manifest status is refused");
+        check(Rejects(Json(Entry("ws-6", """["a","b","c","d","e","f","g","h","i"]""", "1", "inferred"))), "too many manifest ids are refused");
+
+        // Several entries for one MOD: a confirmed one wins over a guess, whichever comes first.
+        var two = reg(Entry("ws-7", """["Same"]""", "7", "inferred", "gameplay"), ModJson("Same", "audio", "optional"));
+        check(two.Find("Same")?.Id == "Same" && two.Find("Same")!.Category == ShareCategory.Audio, "a confirmed entry wins over an inferred one");
+        var tie = reg(Entry("ws-8", """["Dup"]""", "8", "inferred", "content"), Entry("ws-9", """["Dup"]""", "9", "inferred", "audio"));
+        check(tie.Match("Dup").NeedsReview && tie.Find("Dup") == null, "equally sure entries that disagree need review: the first listed does not win");
+        var flipped = reg(Entry("ws-9", """["Dup"]""", "9", "inferred", "audio"), Entry("ws-8", """["Dup"]""", "8", "inferred", "content"));
+        check(flipped.Match("Dup").NeedsReview, "and the order of the file makes no difference");
+        var agree = reg(Entry("ws-8", """["Dup"]""", "8", "inferred", "content"), Entry("ws-9", """["Dup"]""", "9", "inferred", "content"));
+        check(agree.Find("Dup")?.Id == "ws-8" && !agree.Match("Dup").NeedsReview, "equally sure entries that agree are no problem");
+        var better = reg(Entry("ws-8", """["Dup"]""", "8", "inferred", "content"), Entry("ws-9", """["Dup"]""", "9", "confirmed", "audio"));
+        check(better.Find("Dup")?.Id == "ws-9" && !better.Match("Dup").NeedsReview, "a more certain entry decides over a guess");
+
+        // The manifest id and the category are separate questions.
+        var idGuess = reg(Entry("ws-20", """["Maybe"]""", "20", "confirmed", "audio", "optional", manifestStatus: "inferred"));
+        var viaId = idGuess.Match("Maybe", "1.0");
+        check(viaId.Entry != null && viaId.Sure == Classification.Inferred && !viaId.Confirmed, "a confirmed category found by an inferred manifest id is only a guess");
+        check(ShareSelection.RegistryPreset("Maybe", "1.0", false, null, idGuess, null, false) == null, "and it sets no default");
+        check(idGuess.Match("Maybe", "1.0", "20").Sure == Classification.Confirmed, "found by the Workshop item itself it is as sure as the category");
+        check(reg(Entry("ws-21", """["Free"]""", "21", "confirmed", "audio", manifestStatus: null)).Match("Free").Sure == Classification.Unverified, "manifest ids with no stated status are not trusted");
+        check(reg(Entry("ws-22", """["Real"]""", "22", "inferred", "audio")).Match("Real").Sure == Classification.Inferred, "an inferred category is inferred even when the manifest id is certain");
+
+        // A Workshop item and a manifest id that contradict each other are not settled by the order of the file.
+        var clash = reg(Entry("ws-30", """["Other"]""", "30", "confirmed", "audio"), Entry("ws-31", """["Mine"]""", "31", "confirmed", "content"));
+        check(clash.Match("Mine", null, "30").NeedsReview && clash.Find("Mine", null, "30") == null, "the item's entry names other MODs, so installing it as MOD Mine needs review");
+        check(!clash.Match("Other", null, "30").NeedsReview && clash.Find("Other", null, "30")?.Id == "ws-30", "the same item as the MOD it names is fine");
+        var dupItem = reg(Entry("ws-32", """["A1"]""", "32", "inferred"), Entry("ws-33", """["A2"]""", "32", "inferred"));
+        check(dupItem.Match("A1", null, "32").NeedsReview, "two entries for one Workshop item need review");
+
+        // One Workshop item with several MODs.
+        var many = reg(Entry("ws-40", """["First", "Second"]""", "40", "confirmed", "content"));
+        check(many.Find("First", null, "40", true)?.Id == "ws-40" && many.Find("Second", null, "40", true)?.Id == "ws-40", "each MOD of an item is told apart by its own manifest id");
+        check(many.Match("Third", null, "40", true).NeedsReview, "a MOD of that item that the entry does not list is not given its category");
+        var blind = reg(Entry("ws-41", "null", "41", "confirmed", "content"));
+        check(blind.Find("Any", null, "41", false)?.Id == "ws-41", "an entry that does not know its MOD ids applies to a item that holds one MOD");
+        check(blind.Find("Any", null, "41", true) == null && !blind.Match("Any", null, "41", true).NeedsReview, "but says nothing about one MOD of an item that holds several");
+        var limited = reg(Entry("ws-10", """["Lim"]""", "10", "inferred", versions: "<2"));
+        check(limited.Find("Lim", "1.0") != null && limited.Find("Lim", "3.0") == null, "a version limit is still respected");
+
+        // A guess never carries a policy, even when the file gives one.
+        var guess = reg(Entry("ws-11", """["G"]""", "11", "inferred", "content", "shared"));
+        check(guess.Find("G")!.Policy == null && guess.Find("G")!.Sure == Classification.Inferred, "an inferred entry's sync policy is dropped");
+        check(reg(Entry("ws-12", """["H"]""", "12", "confirmed", "content", "shared")).Find("H")!.Policy == SyncPolicy.Shared, "a confirmed entry keeps its policy");
+
+        // What a guess may and may not do.
+        var found = reg(Entry("ws-13", """["Skinny"]""", "13", "inferred", "character-skin"));
+        var (category, guessed) = ShareSelection.Describe("Skinny", false, scan, false, null, found, "1.0", null);
+        check(category == ShareCategory.CharacterSkin && guessed, "a MOD nothing else can place takes the inferred category");
+        check(ShareSelection.RegistryPreset("Skinny", "1.0", false, null, found, null, guessed) == false, "and is off by default, not on");
+        var played = ShareSelection.Describe("Skinny", true, scan, false, null, found, "1.0", null);
+        check(played.Category == ShareCategory.Gameplay && !played.Guessed, "the manifest's gameplay flag beats a guess");
+        var given = ShareSelection.Describe("Skinny", false, scan, false, ShareCategory.Voice, found, "1.0", null);
+        check(given.Category == ShareCategory.Voice && !given.Guessed, "a plugin beats a guess");
+        var needed = ShareSelection.Describe("Skinny", false, scan, true, null, found, "1.0", null);
+        check(needed.Category == ShareCategory.Library && !needed.Guessed, "what the files and dependencies show beats a guess");
+        var confirmed = reg(Entry("ws-14", """["Sure"]""", "14", "confirmed", "audio", "optional"));
+        check(ShareSelection.Describe("Sure", false, scan, false, null, confirmed, "1.0", null) == (ShareCategory.Audio, false), "a confirmed entry decides");
+        check(ShareSelection.RegistryPreset("Sure", "1.0", false, null, confirmed, null, false) == false, "a confirmed policy still sets the default");
+        var lib = reg(Entry("ws-15", """["Lib"]""", "15", "inferred", "library"));
+        check(!ShareSelection.IsLibrary("Lib", "1.0", lib, "15"), "a guessed library does not move a MOD in the load order");
+        check(ShareSelection.IsLibrary("Lib", "1.0", reg(Entry("ws-16", """["Lib"]""", "16", "confirmed", "library")), null), "a confirmed library does");
+        var blindSkin = reg(Entry("ws-17", "null", "17", "inferred", "character-skin"));
+        check(ShareSelection.Classify("Anything", false, scan, false, null, blindSkin, "1.0", "17") == ShareCategory.CharacterSkin, "found by Workshop item when the entry does not know its manifest ids");
+        var none = ShareSelection.Describe("Nobody", false, scan, false, null, found, "1.0", null);
+        check(none == (ShareCategory.Unclassified, false), "an unknown MOD stays unclassified");
+
+        // Where a Workshop item id is read from.
+        check(WorkshopFolder.IdOf(@"D:\SteamLibrary\steamapps\workshop\content\2868840\3737335127\BaseLib") == "3737335127", "Workshop id from a Windows path");
+        check(WorkshopFolder.IdOf("/home/u/.steam/steamapps/workshop/content/2868840/42") == "42", "Workshop id from a path that ends at the item");
+        check(WorkshopFolder.IdOf(@"D:\Game\mods\Foo") == null && WorkshopFolder.IdOf(null) == null, "a local MOD has no Workshop id");
+        check(WorkshopFolder.IdOf(@"C:\x\workshop\content\2868840\abc") == null, "a folder name that is not a number is not an id");
+
+        // The real data: every imported entry is read, none is confirmed, and none has a policy.
+        var real = RegistryParser.Parse(new RegistryFiles(Path.GetTempPath()).Bundled()!);
+        var imported = real.Mods.Where(mod => mod.Id.StartsWith("ws-", StringComparison.Ordinal)).ToArray();
+        check(imported.Length > 900 && imported.All(mod => mod.Sure != Classification.Confirmed && mod.Policy == null), "the embedded registry lists the Workshop items as unconfirmed, without a policy");
+        check(real.Match("ModConfig").Confirmed && real.Match("BaseLib").Confirmed, "hand-checked entries are still what is found for their MODs");
+    }
+
     internal static void Run(Action<bool, string> check)
     {
         var scan = new Inspection([], [], [], [], [], []);
+        Workshop(check, scan);
         var real = RegistryParser.Parse(new RegistryFiles(Path.GetTempPath()).Bundled()!);
         check(real.Mods.Count > 0 && real.Advice.Count > 0, "the registry embedded in the DLL is readable");
 

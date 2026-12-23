@@ -25,6 +25,7 @@ enum AdviceSeverity { Critical=0, Recommended=1, Optional=2 }
 enum AdviceStatus { Missing=0, Update=1, Incompatible=2, Retire=3 }
 enum ApplyOutcome { Done=0, RestartRequired=1 }
 enum ApplyPhase { BeforeRestart=0, AfterRestart=1 }
+enum Classification { Confirmed=0, Inferred=1, Unverified=2 }
 enum FeatureKind { Model=0, Spine=1, Animation=2, SelectScreen=3, Portrait=4, CardIllustration=5, CardFrame=6, CombatVoice=7, EventVoice=8, SelectVoice=9, Sound=10, Music=11, Interface=12, Gameplay=13, Library=14, Unknown=15 }
 enum FeatureScope { Local=0, HostOnly=1, PeerOptional=2, RequiredWhenActive=3 }
 enum FileRoot { ModSettings=0 }
@@ -80,6 +81,7 @@ const MaxFileBytes = 524288
 const MaxFiles = 25000
 const MaxIgnoreBytes = 262144
 const MaxItems = 256
+const MaxManifestIds = 8
 const MaxMods = 5000
 const MaxPayload = 32768
 const MaxSettings = 512
@@ -261,6 +263,8 @@ string , Link =
 string , Loaded = 
 string , LoadedOrder = 
 string , Major = 
+string , ManifestIds = 
+string , ManifestSure = 
 string , Max = 
 string , MaxBytes = 
 string , Min = 
@@ -271,6 +275,7 @@ string , Minor =
 string , Mod = 
 string , Mods = 
 string , Name = 
+string , NeedsReview = 
 string , NexusUrl = 
 string , Note = 
 string , Notes = 
@@ -327,6 +332,7 @@ string , Status =
 string , SteamBranch = 
 string , Steps = 
 string , Summary = 
+string , Sure = 
 string , Tab = 
 string , Target = 
 string , Targets = 
@@ -495,6 +501,7 @@ string DpsSessions
 string DpsShareScreen
 string Enabled = 
 string Entry
+string Entry = 
 string ExtensionData
 string Feature
 string FeatureActivation
@@ -600,6 +607,7 @@ string ProvidesTools
 string R
 string RegisterMessageHandler
 string RegistryAdvice
+string RegistryMatch
 string RegistryMod
 string RegistrySource
 string RegistrySources
@@ -706,6 +714,7 @@ string [DirectPartySync] settings of other MODs:
 string [DirectPartySync] settings restore: 
 string [DirectPartySync] update check: 
 string [DirectPartySync] この版の対応ビルドは v0.115.0/5b7e59a8 です。
+string [\\\\/]workshop[\\\\/]content[\\\\/]\\d{1,20}[\\\\/](?<id>\\d{1,20})(?=[\\\\/]|$)
 string \n
 string \n\n
 string \n\nMOD (
@@ -724,6 +733,7 @@ string _settingsSaveManager
 string _tables
 string a recommendation needs a target
 string active-backup.txt
+string an entry nobody can find
 string animations/
 string appearance.back
 string appearance.characters
@@ -752,6 +762,7 @@ string bad
 string bad base language
 string bad date
 string bad latest version 
+string bad manifest id
 string bad text in 
 string bad version range 
 string baseLanguage
@@ -777,6 +788,7 @@ string checkbox_unticked
 string checked
 string checked_disabled
 string choices
+string classification
 string commit
 string committed
 string common.andMore
@@ -794,6 +806,7 @@ string common.searchMods
 string common.searchResults
 string common.stop
 string compatibility
+string confirmed
 string conflict
 string content
 string critical
@@ -810,11 +823,14 @@ string diag.duplicates.none
 string diag.pck.order
 string diag.proposal.cycle
 string diag.proposal.same
+string diag.registry.none
+string diag.registry.review
 string diag.section.conflicts
 string diag.section.dependencies
 string diag.section.duplicates
 string diag.section.loaded
 string diag.section.proposal
+string diag.section.registry
 string diag.title
 string dialog.error.create
 string dialog.error.unavailable
@@ -895,6 +911,7 @@ string id
 string images/
 string images/ui/
 string impact
+string inferred
 string int
 string interface
 string is_enabled
@@ -955,6 +972,8 @@ string lock.error.busy
 string managed-metadata
 string manager-backups
 string manager.json
+string manifestIds
+string manifestStatus
 string margin_
 string margin_bottom
 string margin_left
@@ -1475,10 +1494,13 @@ string unchecked
 string unchecked_disabled
 string unclassified
 string unknown category
+string unknown classification
 string unknown kind
+string unknown manifest status
 string unknown severity
 string unknown sync policy
 string unsupported registry schema
+string unverified
 string update-source.json
 string update.available.body
 string update.available.title

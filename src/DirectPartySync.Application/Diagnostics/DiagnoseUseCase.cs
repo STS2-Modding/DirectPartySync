@@ -54,6 +54,8 @@ internal static class DiagnoseUseCase
 
         lines.AddRange(["", T("diag.section.conflicts")]);
         lines.AddRange(ConflictDetector.Find(inspected).Take(350).Select(line => Of(line)).DefaultIfEmpty(T("diag.conflicts.none")));
+        lines.AddRange(["", T("diag.section.registry")]);
+        lines.AddRange(game.RegistryReview().Select(id => T("diag.registry.review", id)).DefaultIfEmpty(T("diag.registry.none")));
         lines.AddRange(["", T("diag.section.loaded")]);
         lines.AddRange(catalog.Where(mod => mod.LoadedOrder >= 0).OrderBy(mod => mod.LoadedOrder)
             .Select(mod => $"{mod.LoadedOrder + 1:D2}  {mod.Id} [{mod.Source}]"));

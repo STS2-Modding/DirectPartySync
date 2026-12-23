@@ -10,7 +10,7 @@ internal static class RegistryParser
 {
     internal const int SupportedSchema = 1;
     internal const int MaxBytes = 1024 * 1024;
-    private const int MaxMods = 5000, MaxAdvice = 1000, MaxTargets = 8, MaxText = 300;
+    private const int MaxMods = 5000, MaxAdvice = 1000, MaxTargets = 8, MaxText = 300, MaxManifestIds = 8;
     private static readonly Regex Id = new(@"^[A-Za-z0-9._-]{1,100}$", RegexOptions.CultureInvariant);
     private static readonly Regex Language = new(@"^[a-z]{2,3}(-[A-Za-z0-9]+)*$", RegexOptions.CultureInvariant);
     private static readonly Regex Date = new(@"^\d{4}-\d{2}-\d{2}$", RegexOptions.CultureInvariant);
@@ -23,6 +23,8 @@ internal static class RegistryParser
         ["card-skin"] = ShareCategory.CardSkin, ["voice"] = ShareCategory.Voice, ["audio"] = ShareCategory.Audio,
         ["interface"] = ShareCategory.Interface, ["utility"] = ShareCategory.Personal, ["unclassified"] = null
     };
+    private static readonly Dictionary<string, Classification> Sureness = new()
+        { ["confirmed"] = Classification.Confirmed, ["inferred"] = Classification.Inferred, ["unverified"] = Classification.Unverified };
     private static readonly Dictionary<string, SyncPolicy> Policies = new()
         { ["shared"] = SyncPolicy.Shared, ["optional"] = SyncPolicy.Optional, ["local"] = SyncPolicy.Local };
     private static readonly Dictionary<string, AdviceSeverity> Severities = new()
@@ -63,8 +65,30 @@ internal static class RegistryParser
         SyncPolicy? policy = null;
         if (mod.TryGetProperty("syncPolicy", out _)) policy = Policies.TryGetValue(Text(mod, "syncPolicy", 30), out var found) ? found
             : throw new InvalidDataException("unknown sync policy");
-        return new RegistryMod(id, Text(mod, "name", 100), category, policy, Range(mod, "versions"), Sources(mod),
-            mod.TryGetProperty("reason", out _) ? Localized(mod, "reason", baseLanguage) : null);
+        // No word means confirmed: every entry from before this field was checked by hand.
+        var sure = Classification.Confirmed;
+        if (mod.TryGetProperty("classification", out _)) sure = Sureness.TryGetValue(Text(mod, "classification", 30), out var how) ? how
+            : throw new InvalidDataException("unknown classification");
+        // A guess never decides how a MOD is shared, whatever the file says.
+        if (sure != Classification.Confirmed) policy = null;
+        var sources = Sources(mod);
+        string[]? manifestIds = null;
+        // Whether the manifest ids are right is a separate question from whether the category is. An older entry's id was
+        // read from the MOD itself; a newer entry that says nothing about it is not trusted.
+        var manifestSure = Classification.Confirmed;
+        if (mod.TryGetProperty("manifestIds", out var manifests))
+        {
+            manifestIds = manifests.ValueKind == JsonValueKind.Null ? [] : Array(mod, "manifestIds", MaxManifestIds)
+                .Select(value => value.ValueKind == JsonValueKind.String && value.GetString() is { } text && Id.IsMatch(text) ? text
+                    : throw new InvalidDataException("bad manifest id")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            // An entry that is found by neither a manifest id nor a Workshop item can never apply to anything.
+            if (manifestIds.Length == 0 && sources.WorkshopId == null) throw new InvalidDataException("an entry nobody can find");
+            manifestSure = Classification.Unverified;
+            if (mod.TryGetProperty("manifestStatus", out _)) manifestSure = Sureness.TryGetValue(Text(mod, "manifestStatus", 30), out var how2) ? how2
+                : throw new InvalidDataException("unknown manifest status");
+        }
+        return new RegistryMod(id, Text(mod, "name", 100), category, policy, Range(mod, "versions"), sources,
+            mod.TryGetProperty("reason", out _) ? Localized(mod, "reason", baseLanguage) : null, sure, manifestIds, manifestSure);
     }
 
     private static RegistryAdvice Advice(JsonElement item, string baseLanguage)
