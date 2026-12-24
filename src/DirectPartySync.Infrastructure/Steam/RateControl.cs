@@ -27,6 +27,7 @@ internal static partial class SteamParty
         Set(ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_NagleTime, 0);
         Set(ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_RecvBufferSize, ReceiveBuffer);
         Set(ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_RecvBufferMessages, ReceiveMessages);
+        Set(ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_P2P_Transport_SDR_Penalty, RelayPenalty);
 
         void Set(ESteamNetworkingConfigValue setting, int number) => Configure(connection, setting, number);
     }
@@ -84,8 +85,9 @@ internal static partial class SteamParty
             ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendBufferSize,
             ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_NagleTime,
             ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_RecvBufferSize,
-            ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_RecvBufferMessages
-        }.Select(setting => $"{setting.ToString().Split('_').Last()}={Read(setting)}"));
+            ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_RecvBufferMessages,
+            ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_P2P_Transport_SDR_Penalty
+        }.Select(setting => $"{setting.ToString().Replace("k_ESteamNetworkingConfig_", "")}={Read(setting)}"));
 
         string Read(ESteamNetworkingConfigValue setting)
         {

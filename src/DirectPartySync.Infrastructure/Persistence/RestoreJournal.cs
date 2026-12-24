@@ -7,7 +7,7 @@ namespace DirectPartySync.Infrastructure;
 // Nothing here may reference the game: tools/dps-restore and the crash tests compile these files too.
 internal sealed partial class Journal
 {
-    public const string Pointer = "active-backup.txt", Prefix = "backup-";
+    public const string Pointer = "active-backup.txt", Prefix = "backup-", Incoming = "transfer-";
     private const string PlanFile = "plan.json", StateFile = "state.json", LockFile = "journal.lock";
 
     /// <summary>Test hook, never set in the shipped MOD: called at every place where a crash has to be survived.</summary>
@@ -27,6 +27,11 @@ internal sealed partial class Journal
     private Journal(string folder, JournalPlan plan, JournalStatus status) => (Folder, Plan, Status) = (folder, plan, status);
 
     // ---- storage ----
+
+    /// <summary>Folders that hold MOD files received before, which double as the download cache: a restore moves a
+    /// party's files back to the folder they were received in, and replacing a party moves them to its backup.</summary>
+    public static string[] Received(string work) => !Directory.Exists(work) ? [] :
+        [.. Directory.GetDirectories(work, Prefix + "*"), .. Directory.GetDirectories(work, Incoming + "*")];
 
     public static string? Active(string work)
     {

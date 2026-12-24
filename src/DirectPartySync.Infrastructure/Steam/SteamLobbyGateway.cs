@@ -50,6 +50,10 @@ internal static partial class SteamParty
     internal static RateMode Mode = RateMode.Adaptive; // the benchmark compares the three
     private const int Slowest = 512 * 1024, Fastest = 100 * 1024 * 1024;
     private const int Floor = 2 * 1024 * 1024; // the adaptive rate never goes below this
+    // Steam picks the route by ping (in ms) and keeps the one it has unless another is clearly quicker, so a relay with
+    // the same ping keeps a much faster direct line out. This makes a relay count as this much slower. It exceeds the
+    // 100 a side adds to a route the other side has not chosen; a direct line that fails is still given up for the relay.
+    private const int RelayPenalty = 500;
     private const int SendBuffer = 16 * 1024 * 1024;
     // Steam keeps 1 MiB of what has arrived and throws away the rest, although the sender has been told it
     // got there. So everything is taken out as it comes, and what Steam may hold between two frames is large.

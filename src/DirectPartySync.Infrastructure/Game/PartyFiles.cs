@@ -55,7 +55,7 @@ internal sealed class PartyFiles : IPartyFiles
 
     public string NewWorkFolder()
     {
-        string path = Path.Combine(GameFiles.Work, "transfer-" + Guid.NewGuid().ToString("N"));
+        string path = Path.Combine(GameFiles.Work, Journal.Incoming + Guid.NewGuid().ToString("N"));
         SafeFiles.CheckPath(Path.GetDirectoryName(GameFiles.Work)!, path);
         Directory.CreateDirectory(GameFiles.Work);
         return path;

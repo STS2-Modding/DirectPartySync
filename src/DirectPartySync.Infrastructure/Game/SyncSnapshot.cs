@@ -26,10 +26,8 @@ internal static partial class GameFiles
 
     internal static string[] Reusable()
     {
-        // Backups keep every MOD received before (a restore moves it there), so they double as the
-        // download cache. A file is reused only when its size and SHA-256 both match.
-        var received = Directory.Exists(Work) ? Directory.GetDirectories(Work, "backup-*") : [];
-        return Installed().Select(Root).Append(Mods).Concat(received).Distinct(StringComparer.OrdinalIgnoreCase)
+        // A file is reused only when its size and SHA-256 both match.
+        return Installed().Select(Root).Append(Mods).Concat(Journal.Received(Work)).Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(Directory.Exists).SelectMany(SafeFiles.Files).Where(PlanRules.IsAsset)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }

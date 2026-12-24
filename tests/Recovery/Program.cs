@@ -105,6 +105,14 @@ Check(covered.All(Journal.Points.Contains), "every stop point is listed in Journ
         Check(Throws(() => Journal.Lock(env.Work)), "only one apply or restore at a time");
 }
 
+// ---- received files after leaving the party ----
+{
+    var env = Fresh(); Run(env, "apply", -1); Run(env, "restore", -1);
+    var kept = Journal.Received(env.Work).SelectMany(f => Directory.GetFiles(f, "*", SearchOption.AllDirectories))
+        .Select(File.ReadAllText).ToHashSet();
+    Check(kept.Contains("new a") && kept.Contains("new b"), "files received before are found again after a restore");
+}
+
 // ---- the tool on its own ----
 if (args is [var tool])
 {
@@ -233,7 +241,7 @@ sealed record Env(string Root)
     public string Party => Path.Combine(Mods, "DirectPartySyncParty");
     public string Work => Path.Combine(Game, "DirectPartySyncData");
     public string Backup => Path.Combine(Work, "backup-test");
-    public string Staged => Path.Combine(Work, "staged");
+    public string Staged => Path.Combine(Work, Journal.Incoming + "test");
     public string Settings => Path.Combine(User, "settings.save");
     public string Config => Path.Combine(User, "config.json");
     public string Selection => Path.Combine(User, "selection.json");       // does not exist before
