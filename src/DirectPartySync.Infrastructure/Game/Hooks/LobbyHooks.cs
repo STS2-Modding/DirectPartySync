@@ -65,6 +65,8 @@ internal static class NativeHost
 internal static class NativeJoin
 {
     private static bool callingNative;
+    // A sync that outlived the join it began in. It still needs the lobby, so no other join may start meanwhile.
+    private static bool syncing;
 
     private static bool Prefix(SteamClient __instance, ulong lobbyId, CancellationToken cancelToken, ref Task<NetErrorInfo?> __result)
     {
@@ -77,8 +79,14 @@ internal static class NativeJoin
     {
         bool joinedForSync = false;
         bool goingNative = false;
+        bool detached = false;
         try
         {
+            if (syncing)
+            {
+                GD.Print("[DPS Steam] a sync is still running; this join is not started");
+                throw new OperationCanceledException("Direct Party Sync is still synchronising.");
+            }
             var offer = await Offered(lobby, stop);
             var match = offer.IsDps ? ProtocolCompatibility.Check(SteamParty.Protocol, offer.Protocol) : ProtocolMatch.Same;
             if (match != ProtocolMatch.Same)
@@ -106,7 +114,16 @@ internal static class NativeJoin
                     return new NetErrorInfo(NetError.InvalidJoin, selfInitiated: false);
                 // Not joining now (cancelled, or a restart is needed first) is not an error. The game ends a
                 // cancelled join quietly only when it sees this exception; any error result gets a popup.
-                if (!await SteamParty.BeforeJoin!(lobby, owner, stop))
+                var sync = SteamParty.BeforeJoin!(lobby, owner, stop);
+                // Something may put a time limit on joining (RitsuLib: 30 seconds), and a download takes longer.
+                if (!await JoinWait.EndsBefore(sync, stop))
+                {
+                    detached = true;
+                    GD.Print("[DPS Steam] the join ended before the sync; the sync goes on without it");
+                    _ = Finish(sync, lobby);
+                    throw new OperationCanceledException("Direct Party Sync goes on without the join.");
+                }
+                if (!await sync)
                     throw new OperationCanceledException("Direct Party Sync stopped the join.");
             }
             goingNative = true;
@@ -126,7 +143,22 @@ internal static class NativeJoin
             GD.PushWarning($"[DPS Steam] {error}");
             return new NetErrorInfo(NetError.InternalError, selfInitiated: false);
         }
-        finally { if (joinedForSync && !goingNative && SteamParty.Ready) SteamMatchmaking.LeaveLobby(lobby); }
+        finally { if (joinedForSync && !goingNative && !detached && SteamParty.Ready) SteamMatchmaking.LeaveLobby(lobby); }
+    }
+
+    // The host only sends to members of its lobby, so it is left when the sync is over and not before.
+    private static async Task Finish(Task<bool> sync, CSteamID lobby)
+    {
+        syncing = true;
+        try { await sync; }
+        catch (OperationCanceledException) { }
+        catch (Exception error) { GD.PushWarning($"[DPS Steam] {error}"); }
+        finally
+        {
+            syncing = false;
+            if (SteamParty.Ready) SteamMatchmaking.LeaveLobby(lobby);
+            GD.Print("[DPS Steam] the sync that went on without the join is over");
+        }
     }
 
     private static async Task<LobbyOffer> Offered(CSteamID lobby, CancellationToken stop)

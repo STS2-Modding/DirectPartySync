@@ -482,7 +482,9 @@ string DefinitionSource
 string Dependency
 string Description
 string Direct Party Sync
+string Direct Party Sync goes on without the join.
 string Direct Party Sync is not running.
+string Direct Party Sync is still synchronising.
 string Direct Party Sync stopped the join.
 string Direct Party Sync: the protocols differ.
 string DirectPartySync
@@ -683,6 +685,7 @@ string [DPS Settings] ロビーを離れたため、元の設定へ戻しまし�
 string [DPS Settings] 記録できません: 
 string [DPS Settings] 設定が変わったため、もう一度適用しました: 
 string [DPS Steam] 
+string [DPS Steam] a sync is still running; this join is not started
 string [DPS Steam] advertising lobby 
 string [DPS Steam] connected: 
 string [DPS Steam] entered the lobby to synchronise
@@ -693,6 +696,8 @@ string [DPS Steam] not advertising the lobby: prepared=
 string [DPS Steam] rejoined the lobby after restart
 string [DPS Steam] rejoining after restart, attempt 
 string [DPS Steam] sent 
+string [DPS Steam] the join ended before the sync; the sync goes on without it
+string [DPS Steam] the sync that went on without the join is over
 string [DPS Steam] 同期結果を確認していない参加者がいるため、開始を保留しました。
 string [DirectPartySync] 
 string [DirectPartySync] Backup: 
@@ -701,6 +706,8 @@ string [DirectPartySync] Main menu UI ready; installed=
 string [DirectPartySync] a plugin needs one more restart
 string [DirectPartySync] appearance summary: 
 string [DirectPartySync] appearance: 
+string [DirectPartySync] download complete; checking the files
+string [DirectPartySync] files checked; restart=
 string [DirectPartySync] plugins after restart: 
 string [DirectPartySync] recovered an interrupted sync; kept=
 string [DirectPartySync] recovery: 
@@ -712,6 +719,7 @@ string [DirectPartySync] restart needed:
 string [DirectPartySync] restore: 
 string [DirectPartySync] settings of other MODs: 
 string [DirectPartySync] settings restore: 
+string [DirectPartySync] the sync was cancelled
 string [DirectPartySync] update check: 
 string [DirectPartySync] この版の対応ビルドは v0.115.0/5b7e59a8 です。
 string [\\\\/]workshop[\\\\/]content[\\\\/]\\d{1,20}[\\\\/](?<id>\\d{1,20})(?=[\\\\/]|$)
@@ -1003,10 +1011,12 @@ string native or non-managed DLL
 string nexus
 string no text in 
 string normal
+string now
 string number
 string o
 string observed
 string ok
+string on request
 string optional
 string order.cycle
 string order.depDisabled
@@ -1405,6 +1415,7 @@ string sync.hostWarning.confirm
 string sync.hostWarning.hide
 string sync.hostWarning.title
 string sync.invite
+string sync.joinAgain
 string sync.keep
 string sync.lobbyFailed
 string sync.missingDep

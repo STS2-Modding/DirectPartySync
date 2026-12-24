@@ -410,6 +410,7 @@
   "sync.unclassified.body": "These mods could not be classified automatically, so they will not be shared. To share them, cancel and check them.",
   "sync.unclassified.confirm": "Continue",
   "sync.unclassified.title": "Check unclassified mods",
+  "sync.joinAgain": "Everything is in sync, but the join timed out. Join the lobby again.",
   "sync.verified": "Required files and the actual load order are verified. Joining the Steam lobby.",
   "transfer.error.changed": "A received file changed before approval: {0}",
   "transfer.error.deleted": "A received file was deleted before approval.",

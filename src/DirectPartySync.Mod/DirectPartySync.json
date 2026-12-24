@@ -3,7 +3,7 @@
   "name": "Direct Party Sync",
   "author": "LoserCorgi",
   "description": "Integrated mod management and approved direct party sync for STS2 v0.115.0 beta (preview).",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "min_game_version": "0.115.0",
   "has_pck": false,
   "has_dll": true,

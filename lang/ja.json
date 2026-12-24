@@ -410,6 +410,7 @@
   "sync.unclassified.body": "次の MOD は自動で分類できないため共有しません。共有する場合はキャンセルしてチェックしてください。",
   "sync.unclassified.confirm": "共有せずに続行",
   "sync.unclassified.title": "未分類の MOD を確認",
+  "sync.joinAgain": "同期済みです。参加の待ち時間が切れたため、もう一度ロビーに参加してください。",
   "sync.verified": "必須ファイルと実読み込み順を確認しました。Steam ロビーへ参加します。",
   "transfer.error.changed": "承認前に受信ファイルが変更されました: {0}",
   "transfer.error.deleted": "承認前に受信ファイルが削除されました。",

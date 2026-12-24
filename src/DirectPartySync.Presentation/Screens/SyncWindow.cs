@@ -486,7 +486,10 @@ internal sealed partial class SyncPanel
     internal async Task<bool> Preflight(ulong lobby, ulong owner, CancellationToken stop)
     {
         if (busy || PartyContext.Lobby.Prepared) return false;
-        using var scope = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, stop);
+        // The end of the join does not end the sync: this screen has its own stop button. Rejoining after the
+        // restart downloads nothing and does stop with the join.
+        using var scope = resuming ? CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, stop)
+            : CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         scope.CancelAfter(TimeSpan.FromMinutes(60));
         operation = scope;
         SetBusy(true);
@@ -573,6 +576,12 @@ internal sealed partial class SyncPanel
                     if (resuming) resumeFailure = status.Text;
                     return false;
                 }
+                if (stop.IsCancellationRequested)
+                {
+                    // Everything matches, but the join this began in is gone.
+                    status.Text = T("sync.joinAgain");
+                    return false;
+                }
                 await PartyContext.Lobby.ReportVerified(stream, scope.Token);
                 status.Text = T("sync.verified");
                 Join.Hide();
@@ -580,11 +589,13 @@ internal sealed partial class SyncPanel
                 PartyExit.Joined(MegaCrit.Sts2.Core.Nodes.NGame.Instance?.MainMenu);
                 return true;
             }
+            GD.Print("[DirectPartySync] download complete; checking the files");
             var path = folder;
             var received = await Task.Run(() => PartyContext.Transport.Stage(archive, path, PartyContext.Game.Build(), scope.Token), scope.Token);
             pending = received;
             pendingHost = (lobby, owner, remember);
             folder = null;
+            GD.Print($"[DirectPartySync] files checked; restart={(nothingToFetch || autoRestart.ButtonPressed ? "now" : "on request")}");
             apply.Show();
             details.Text = Describe(received.Plan);
             status.Text = T("sync.received", PartyContext.Lobby.Name(owner));
@@ -592,7 +603,13 @@ internal sealed partial class SyncPanel
             if (nothingToFetch || autoRestart.ButtonPressed) Callable.From(Apply).CallDeferred();
             return false;
         }
-        catch (OperationCanceledException) { status.Text = T("settingsflow.cancelled"); Join.Hide(); return false; }
+        catch (OperationCanceledException)
+        {
+            GD.Print("[DirectPartySync] the sync was cancelled");
+            status.Text = T("settingsflow.cancelled");
+            Join.Hide();
+            return false;
+        }
         catch (Exception error)
         {
             ShowError(error);

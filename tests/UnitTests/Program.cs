@@ -225,6 +225,21 @@ Check(Throws<OperationCanceledException>(() => was.State.Publish(Picks.Changes, 
 SettingsTests.Run(Check);
 RegistryTests.Run(Check);
 
+// A sync that takes longer than the join it began in (another MOD limits joining to 30 seconds)
+{
+    using var join = new CancellationTokenSource();
+    var longSync = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+    var wait = DirectPartySync.Application.JoinWait.EndsBefore(longSync.Task, join.Token);
+    Check(!wait.IsCompleted, "join: waits while the sync runs");
+    join.Cancel();
+    Check(!await wait && !longSync.Task.IsCompleted, "join: its time limit lets go of the sync without ending it");
+    longSync.SetResult(true);
+    Check(await longSync.Task && await DirectPartySync.Application.JoinWait.EndsBefore(longSync.Task, join.Token), "join: a finished sync counts as finished");
+    var broken = Task.FromException<bool>(new IOException("no"));
+    Check(await DirectPartySync.Application.JoinWait.EndsBefore(broken, CancellationToken.None), "join: a failed sync is over too; its error is left to the caller");
+    _ = broken.Exception;
+}
+
 // Protocol compatibility and the update notice
 Check(DirectPartySync.Domain.ProtocolCompatibility.Check(3, 3) == DirectPartySync.Domain.ProtocolMatch.Same, "same protocol: compatible");
 Check(DirectPartySync.Domain.ProtocolCompatibility.Check(2, 3) == DirectPartySync.Domain.ProtocolMatch.LocalOlder, "older protocol: this side updates");
