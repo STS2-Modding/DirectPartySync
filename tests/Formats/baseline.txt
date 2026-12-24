@@ -59,6 +59,7 @@ const Embedded = DirectPartySync.registry.json
 const FallbackLanguage = en
 const Fastest = 104857600
 const Floor = 2097152
+const Incoming = transfer-
 const InstalledFolder = DirectPartySync_Party
 const JournalName = gameplay-settings.json
 const Keep = 50
@@ -102,6 +103,7 @@ const Protocol = 3
 const ProtocolKey = dps_party_protocol
 const ReceiveBuffer = 67108864
 const ReceiveMessages = 65536
+const RelayPenalty = 500
 const Reliable = 8
 const ResourcePrefix = DirectPartySync.lang.
 const ResumeAttempts = 3
@@ -965,6 +967,7 @@ string journal.error.unreadable
 string journal.lock
 string jpn
 string json
+string k_ESteamNetworkingConfig_
 string kept
 string key
 string kind
@@ -1470,6 +1473,7 @@ string the registry server answered
 string told:
 string top
 string transfer-
+string transfer-*
 string transfer.error.changed
 string transfer.error.deleted
 string transfer.error.duplicateFile
